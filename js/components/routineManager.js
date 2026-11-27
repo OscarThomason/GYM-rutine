@@ -449,7 +449,7 @@ export class RoutineManager {
         drawerTitle.textContent = `Vincular Superserie con "${exName}"`;
         drawerSub.textContent = "Selecciona el segundo ejercicio que se realizará de forma consecutiva sin descanso.";
       } else {
-        drawerTitle.textContent = "Catálogo de Ejercicios (Exercemus)";
+        drawerTitle.textContent = "Catálogo de Ejercicios (SmartWorkout)";
         drawerSub.textContent = "Selecciona un movimiento para añadirlo al mosaico de la rutina.";
       }
 

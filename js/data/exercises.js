@@ -1619,7 +1619,7 @@ export const EXERCISES = [
     "equipments": [
       "Barra"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/press-de-spoto",
     "tags": [
@@ -2743,7 +2743,7 @@ export const EXERCISES = [
     "equipments": [
       "Banda elástica"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/apertura-de-pecho-con-banda-en-inclinacion-de-pie",
     "tags": [
@@ -3486,7 +3486,7 @@ export const EXERCISES = [
     "equipments": [
       "Peso corporal"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/flexiones-en-anillas-de-rodillas",
     "tags": [
@@ -6530,7 +6530,7 @@ export const EXERCISES = [
     "equipments": [
       "Polea"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/espalda/tiron-alrededor",
     "tags": [
@@ -22062,7 +22062,7 @@ export const EXERCISES = [
     "equipments": [
       "Barra"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/glúteos/puente-de-gluteos-kas",
     "tags": [
@@ -25251,7 +25251,7 @@ export const EXERCISES = [
     "equipments": [
       "Mancuernas"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/bíceps/curl-de-biceps-alterno",
     "tags": [
@@ -25888,7 +25888,7 @@ export const EXERCISES = [
     "equipments": [
       "Mancuernas"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/bíceps/curl-de-concentracion-con-martillo",
     "tags": [
@@ -32040,7 +32040,7 @@ export const EXERCISES = [
     "equipments": [
       "Peso corporal"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/abdominales/postura-de-la-vela",
     "tags": [
@@ -32360,7 +32360,7 @@ export const EXERCISES = [
     "equipments": [
       "Banda elástica"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/abdominales/giro-ruso-con-banda",
     "tags": [
@@ -32582,7 +32582,7 @@ export const EXERCISES = [
     "equipments": [
       "Pesa rusa"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/abdominales/rotacion-ascendente",
     "tags": [

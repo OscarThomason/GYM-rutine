@@ -99,7 +99,7 @@ async function fetchCategory(category) {
   return rawExercises.map(raw => {
     const slugId = (raw.path || '').split('/').filter(Boolean).pop() || `ex_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
     const stillId = raw.stills && raw.stills.length > 0 ? raw.stills[0] : null;
-    const imageUrl = stillId ? `https://api.smartworkout.app/asset/image/${stillId}` : '';
+    const imageUrl = stillId ? `https://api.smartworkout.app/asset/image/${stillId}` : null;
     const allStills = (raw.stills || []).map(id => `https://api.smartworkout.app/asset/image/${id}`);
 
     return {

@@ -1,4 +1,4 @@
-// Módulo de Traducción al Español y Recursos Multimedia de Exercemus • GYM-RUTINE
+// Módulo de Traducción al Español y Recursos Multimedia • GYM-RUTINE
 
 // Mapeo exhaustivo de ejercicios populares
 export const EXERCISE_TRANSLATIONS = {

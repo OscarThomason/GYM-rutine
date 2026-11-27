@@ -1590,14 +1590,18 @@ class AppEditorialController {
           return;
         }
 
+        const fallbackSvg = ExerciseFigure.getDataUri(this.selectedExerciseForDetail);
         const exToAdd = {
+          id: this.selectedExerciseForDetail.id,
           name: this.selectedExerciseForDetail.name,
-          primaryMuscles: this.selectedExerciseForDetail.primary_muscles || ["chest"],
-          muscleGroup: this.selectedExerciseForDetail.muscle_group || "general",
-          image: ExerciseFigure.getDataUri(this.selectedExerciseForDetail),
+          englishName: this.selectedExerciseForDetail.englishName || "",
+          primaryMuscles: this.selectedExerciseForDetail.muscles || [this.selectedExerciseForDetail.muscleGroup || "General"],
+          muscleGroup: this.selectedExerciseForDetail.muscleGroup || "General",
+          equipment: this.selectedExerciseForDetail.equipment || "Mancuernas",
+          image: this.selectedExerciseForDetail.image || fallbackSvg,
           restTime: this.selectedExerciseForDetail.default_rest || 60,
-          targetSetsReps: `${this.selectedExerciseForDetail.default_sets || 4} series × ${this.selectedExerciseForDetail.default_reps || 10} reps`,
-          notes: this.selectedExerciseForDetail.description || "",
+          targetSetsReps: `3 series × 10 reps`,
+          notes: this.selectedExerciseForDetail.detailUrl || "",
           sets: [
             { setNumber: 1, previousWeight: 0, weight: 20, unit: "kg", reps: 10, completed: false },
             { setNumber: 2, previousWeight: 0, weight: 20, unit: "kg", reps: 10, completed: false },
@@ -1605,23 +1609,48 @@ class AppEditorialController {
           ]
         };
 
-        if (this.activeRoutine) {
+        const routineSelect = document.getElementById("detailSelectRoutine");
+        const selectedValue = routineSelect ? routineSelect.value : "active";
+        const feedbackEl = document.getElementById("detailAddRoutineFeedback");
+
+        let targetRoutineName = "";
+
+        if (selectedValue === "active" && this.activeRoutine) {
           this.activeRoutine.exercises.push(exToAdd);
           if (this.isWorkoutActive) saveActiveWorkout(this.activeRoutine);
+          saveRoutine(this.activeRoutine);
           this.updateActiveRoutineMetrics();
-          this.collage.renderExercises(this.activeRoutine, this.currentExerciseIndex);
-          alert(`"${exToAdd.name}" se añadió a la rutina "${this.activeRoutine.title}".`);
+          if (this.currentView === "routine") {
+            this.collage.renderExercises(this.activeRoutine, this.currentExerciseIndex);
+          }
+          targetRoutineName = this.activeRoutine.title;
         } else {
           const routines = getRoutines();
-          if (routines.length > 0) {
-            routines[0].exercises.push(exToAdd);
-            saveRoutine(routines[0]);
-            alert(`"${exToAdd.name}" se añadió a "${routines[0].title}".`);
+          const routine = routines.find(r => r.id === selectedValue) || routines[0];
+          if (routine) {
+            if (!routine.exercises) routine.exercises = [];
+            routine.exercises.push(exToAdd);
+            saveRoutine(routine);
+            targetRoutineName = routine.title;
+            if (this.activeRoutine && this.activeRoutine.id === routine.id) {
+              this.activeRoutine = routine;
+              if (this.currentView === "routine") {
+                this.collage.renderExercises(this.activeRoutine, this.currentExerciseIndex);
+              }
+            }
           }
         }
 
-        if (detailModal) detailModal.classList.remove("active");
-        if (modal) modal.classList.remove("active");
+        if (feedbackEl) {
+          feedbackEl.textContent = `✓ Ejercicio añadido a "${targetRoutineName || 'la rutina'}".`;
+          feedbackEl.style.display = "block";
+        }
+        soundManager.play("set-complete");
+
+        setTimeout(() => {
+          if (detailModal) detailModal.classList.remove("active");
+          if (feedbackEl) feedbackEl.style.display = "none";
+        }, 800);
       });
     }
   }
@@ -1637,12 +1666,18 @@ class AppEditorialController {
   renderCatalogResults() {
     const searchInput = document.getElementById("catalogSearchInput");
     const container = document.getElementById("catalogResultsContainer");
+    const countEl = document.getElementById("catalogCountDisplay");
     if (!container) return;
 
     const query = searchInput?.value || "";
     const muscle = this.catalogSelectedMuscle || "all";
     const equipment = this.catalogSelectedEquipment || "all";
-    const results = searchExercises(query, muscle, equipment).slice(0, 60);
+    const allResults = searchExercises(query, muscle, equipment);
+    const results = allResults.slice(0, 100);
+
+    if (countEl) {
+      countEl.textContent = `${allResults.length} ${allResults.length === 1 ? 'ejercicio' : 'ejercicios'} • SmartWorkout`;
+    }
 
     if (results.length === 0) {
       container.innerHTML = `
@@ -1656,7 +1691,7 @@ class AppEditorialController {
 
     container.innerHTML = results.map((ex, idx) => {
       const orderStr = String(idx + 1).padStart(2, '0');
-      const muscle = (ex.muscles && ex.muscles.length > 0) ? ex.muscles.join(' • ') : (ex.muscleGroup || 'General');
+      const muscleText = (ex.muscles && ex.muscles.length > 0) ? ex.muscles.join(' • ') : (ex.muscleGroup || 'General');
       const fallbackSvg = ExerciseFigure.getDataUri(ex);
       const imgSrc = ex.image || fallbackSvg;
 
@@ -1670,7 +1705,7 @@ class AppEditorialController {
           </div>
           <div class="catalog-tile-footer">
             <h4 class="catalog-tile-name">${ex.name}</h4>
-            <span class="catalog-tile-action">${muscle} →</span>
+            <span class="catalog-tile-action">${muscleText} →</span>
           </div>
         </div>
       `;
@@ -1699,6 +1734,28 @@ class AppEditorialController {
     const musclesRow = document.getElementById("detailMusclesRow");
     const equipmentRow = document.getElementById("detailEquipmentRow");
     const guideLink = document.getElementById("linkTechnicalGuide");
+    const routineSelect = document.getElementById("detailSelectRoutine");
+    const feedbackEl = document.getElementById("detailAddRoutineFeedback");
+
+    if (feedbackEl) feedbackEl.style.display = "none";
+
+    // Poblar selector de rutinas
+    if (routineSelect) {
+      const routines = getRoutines();
+      let optionsHtml = '';
+      if (this.activeRoutine) {
+        optionsHtml += `<option value="active">● Rutina en pantalla: ${this.activeRoutine.title}</option>`;
+      }
+      routines.forEach(r => {
+        if (!this.activeRoutine || r.id !== this.activeRoutine.id) {
+          optionsHtml += `<option value="${r.id}">${r.title} (${(r.exercises || []).length} ej.)</option>`;
+        }
+      });
+      if (!optionsHtml) {
+        optionsHtml = `<option value="" disabled>No hay rutinas creadas</option>`;
+      }
+      routineSelect.innerHTML = optionsHtml;
+    }
 
     const musclesText = (ex.muscles && ex.muscles.length > 0) ? ex.muscles.join(' • ') : (ex.muscleGroup || 'General');
     if (muscleEl) muscleEl.textContent = `${musclesText} • ${ex.equipment || 'General'}`;

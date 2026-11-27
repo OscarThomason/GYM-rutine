@@ -1618,7 +1618,7 @@
     "equipments": [
       "Barra"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/press-de-spoto",
     "tags": [
@@ -2742,7 +2742,7 @@
     "equipments": [
       "Banda elástica"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/apertura-de-pecho-con-banda-en-inclinacion-de-pie",
     "tags": [
@@ -3485,7 +3485,7 @@
     "equipments": [
       "Peso corporal"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/flexiones-en-anillas-de-rodillas",
     "tags": [
@@ -6529,7 +6529,7 @@
     "equipments": [
       "Polea"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/espalda/tiron-alrededor",
     "tags": [
@@ -22061,7 +22061,7 @@
     "equipments": [
       "Barra"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/glúteos/puente-de-gluteos-kas",
     "tags": [
@@ -25250,7 +25250,7 @@
     "equipments": [
       "Mancuernas"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/bíceps/curl-de-biceps-alterno",
     "tags": [
@@ -25887,7 +25887,7 @@
     "equipments": [
       "Mancuernas"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/bíceps/curl-de-concentracion-con-martillo",
     "tags": [
@@ -32039,7 +32039,7 @@
     "equipments": [
       "Peso corporal"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/abdominales/postura-de-la-vela",
     "tags": [
@@ -32359,7 +32359,7 @@
     "equipments": [
       "Banda elástica"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/abdominales/giro-ruso-con-banda",
     "tags": [
@@ -32581,7 +32581,7 @@
     "equipments": [
       "Pesa rusa"
     ],
-    "image": "",
+    "image": null,
     "stills": [],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/abdominales/rotacion-ascendente",
     "tags": [
