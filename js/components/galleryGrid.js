@@ -1,5 +1,6 @@
 // Componente de Lienzo Full-Bleed & Mosaico Collage Multinivel (Imagen 2)
 import { soundManager } from '../services/sound.js';
+import { ExerciseFigure } from './exerciseFigure.js';
 
 export class EditorialCollage {
   constructor(options = {}) {
@@ -122,11 +123,11 @@ export class EditorialCollage {
       const orderStr = String(index + 1).padStart(2, '0');
 
       if (ex.isSuperserie) {
-        // Bloque de Superserie (01A + 01B)
+        // Bloque de Superserie (01A + 01B) con Monigotes Vectoriales
         const nameA = ex.exerciseA?.name_es || ex.exerciseA?.name || "Ejercicio A";
         const nameB = ex.exerciseB?.name_es || ex.exerciseB?.name || "Ejercicio B";
-        const imgA = ex.exerciseA?.image || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=600';
-        const imgB = ex.exerciseB?.image || 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600';
+        const figA = ExerciseFigure.getDataUri(ex.exerciseA);
+        const figB = ExerciseFigure.getDataUri(ex.exerciseB);
 
         const setsA = ex.exerciseA?.sets || [];
         const setsB = ex.exerciseB?.sets || [];
@@ -143,23 +144,23 @@ export class EditorialCollage {
 
         tile.innerHTML = `
           <div class="tile-dual-images">
-            <img src="${imgA}" alt="${nameA}" class="tile-dual-half-img" loading="lazy" />
-            <img src="${imgB}" alt="${nameB}" class="tile-dual-half-img" loading="lazy" />
+            <img src="${figA}" alt="${nameA}" class="tile-dual-half-img" loading="lazy" />
+            <img src="${figB}" alt="${nameB}" class="tile-dual-half-img" loading="lazy" />
           </div>
           <div class="tile-gradient-overlay"></div>
 
           <div class="tile-header-row">
             <span class="tile-index-badge">${orderStr}</span>
-            <span class="tile-tag-badge tile-badge-superserie">SUPERSERIE</span>
+            <span class="tile-tag-badge tile-badge-superserie-monochrome">SUPERSERIE</span>
             ${isCurrentTurn ? '<span class="active-turn-flag">En turno</span>' : ''}
           </div>
 
           <div class="tile-footer-content">
             <h3 class="tile-title tile-title-superserie">${nameA} <span class="superserie-plus">+</span> ${nameB}</h3>
             <div class="tile-meta-line">
-              <span>${setsA.length || 3} rondas sin descanso</span>
+              <span class="meta-prescription">${setsA.length || 3} RONDAS • SIN DESCANSO</span>
               <span>•</span>
-              <span>${ex.restTime || 90}s final</span>
+              <span class="meta-rest">${ex.restTime || 90}s desc</span>
             </div>
             <span class="tile-hover-indicator">${isCompleted ? 'Ver registro →' : 'Registrar superserie →'}</span>
           </div>
@@ -172,10 +173,14 @@ export class EditorialCollage {
           ` : ''}
         `;
       } else {
-        // Ejercicio Individual Regular
+        // Ejercicio Individual Regular con Monigote Vectorial
         const primaryM = (ex.primaryMuscles && ex.primaryMuscles[0]) || ex.muscleGroup || 'General';
         const setsCount = (ex.sets || []).length;
-        const targetStr = ex.targetSetsReps || `${setsCount} SERIES × ${ex.sets?.[0]?.reps || 10} REPS`;
+        const repsVal = ex.sets?.[0]?.reps || 10;
+        const weightVal = ex.sets?.[0]?.weight || 0;
+        const weightUnit = ex.sets?.[0]?.unit || 'kg';
+        const weightText = weightVal > 0 ? ` • ${weightVal} ${weightUnit.toUpperCase()}` : '';
+        const targetStr = `${setsCount} SERIES × ${repsVal} REPS${weightText}`;
 
         const isCompleted = (ex.sets || []).length > 0 && ex.sets.every(s => s.completed);
         const isCurrentTurn = index === this.currentExerciseIndex && !isCompleted;
@@ -195,8 +200,10 @@ export class EditorialCollage {
           }
         }
 
+        const figureUri = ExerciseFigure.getDataUri(ex);
+
         tile.innerHTML = `
-          <img src="${ex.image || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=800'}" alt="${ex.name}" class="tile-bg-image" loading="lazy" />
+          <img src="${figureUri}" alt="${ex.name}" class="tile-bg-image" loading="lazy" />
           <div class="tile-gradient-overlay"></div>
 
           <div class="tile-header-row">
@@ -208,9 +215,9 @@ export class EditorialCollage {
           <div class="tile-footer-content">
             <h3 class="tile-title">${ex.name_es || ex.name}</h3>
             <div class="tile-meta-line">
-              <span>${targetStr}</span>
+              <span class="meta-prescription">${targetStr}</span>
               <span>•</span>
-              <span>${ex.restTime || 60}s desc</span>
+              <span class="meta-rest">${ex.restTime || 60}s desc</span>
             </div>
             <span class="tile-hover-indicator">${isCompleted ? 'Ver registro →' : 'Registrar series →'}</span>
           </div>

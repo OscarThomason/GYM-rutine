@@ -17,8 +17,9 @@ import { ProfileView } from './components/profileView.js';
 import { RoutineManager } from './components/routineManager.js';
 import { HistoryView } from './components/historyView.js';
 import { EXERCISES, searchExercises } from './data/exercises.js';
-import { calculateWorkoutMuscleHeatmap } from './data/muscleMap.js';
-import { getExerciseVideoInfo, translateExercise } from './data/translator.js';
+import { calculateWorkoutMuscleHeatmap, renderBodySvg } from './data/muscleMap.js';
+import { getExerciseVideoInfo, translateExercise, translateMuscle } from './data/translator.js';
+import { ExerciseFigure } from './components/exerciseFigure.js';
 
 class PreloaderManager {
   constructor(duration = 1000) {
@@ -193,6 +194,7 @@ class AppEditorialController {
     this.setupProfileModal();
     this.setupNewRoutineModal();
     this.setupVideoPlayerEvents();
+    this.setupSummaryModalEvents();
 
     // Comprobar estado de autenticación inicial
     this.checkInitialAuthState();
@@ -485,18 +487,21 @@ class AppEditorialController {
 
   updateHeaderSessionPill() {
     const sessionBox = document.getElementById("headerActiveSession");
-    const sessionText = document.getElementById("headerSessionText");
-    if (!sessionBox || !sessionText) return;
+    const titleEl = document.getElementById("headerSessionTitle");
+    const timeEl = document.getElementById("headerSessionTime");
+    if (!sessionBox) return;
 
     if (this.isWorkoutActive && this.activeRoutine) {
       const formattedTime = workoutChronometer.format(workoutChronometer.getElapsed());
-      const routineName = this.activeRoutine.title || "Rutina";
-      sessionText.textContent = `${routineName} — ${formattedTime}`;
+      const routineName = (this.activeRoutine.title || "RUTINA").toUpperCase();
+      if (titleEl) titleEl.textContent = `${routineName} —`;
+      if (timeEl) timeEl.textContent = formattedTime;
       sessionBox.style.display = "flex";
     } else {
       // Mientras no haya rutina activa iniciada, el centro permanece limpio
       sessionBox.style.display = "none";
-      sessionText.textContent = "";
+      if (titleEl) titleEl.textContent = "";
+      if (timeEl) timeEl.textContent = "00:00";
     }
   }
 
@@ -887,8 +892,8 @@ class AppEditorialController {
       const mB = (exercise.exerciseB?.primaryMuscles && exercise.exerciseB.primaryMuscles[0]) || "General";
       if (muscleBadge) muscleBadge.textContent = `${mA} + ${mB}`;
       if (targetBadge) targetBadge.textContent = `${exercise.exerciseA?.sets?.length || 3} rondas`;
-      if (restBadge) restBadge.textContent = `⏱️ ${exercise.restTime || 90}s desc final`;
-      if (imgEl) imgEl.src = exercise.exerciseA?.image || exercise.exerciseB?.image || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400';
+      if (restBadge) restBadge.textContent = `${exercise.restTime || 90}s desc final`;
+      if (imgEl) imgEl.src = ExerciseFigure.getDataUri(exercise.exerciseA || exercise);
 
       if (histText) {
         histText.textContent = exercise.notes
@@ -909,8 +914,8 @@ class AppEditorialController {
       if (nameEl) nameEl.textContent = translatedName;
       if (muscleBadge) muscleBadge.textContent = ((exercise.primaryMuscles && exercise.primaryMuscles[0]) || exercise.muscleGroup || 'General');
       if (targetBadge) targetBadge.textContent = exercise.targetSetsReps || `${(exercise.sets || []).length} series × 10 reps`;
-      if (restBadge) restBadge.textContent = `⏱️ ${exercise.restTime || 60}s`;
-      if (imgEl) imgEl.src = exercise.image || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400';
+      if (restBadge) restBadge.textContent = `${exercise.restTime || 60}s desc`;
+      if (imgEl) imgEl.src = ExerciseFigure.getDataUri(exercise);
 
       if (histText) {
         histText.textContent = exercise.notes
@@ -1309,22 +1314,73 @@ class AppEditorialController {
       exercisesSummary: exercisesSummary
     };
 
-    saveWorkoutPost(workoutPost);
+    this.pendingWorkoutPost = workoutPost;
+
+    // Poblar modal de resumen editorial con los 3 datos clave
+    const durEl = document.getElementById("summaryDurationAndSets");
+    if (durEl) durEl.textContent = `${workoutPost.formattedDuration} MIN • ${completedSets} SERIES`;
+
+    const heroKg = document.getElementById("summaryTotalKgHero");
+    if (heroKg) heroKg.textContent = Math.round(totalVolumeKg).toLocaleString();
+
+    const anatomyMount = document.getElementById("summaryAnatomyMount");
+    if (anatomyMount) {
+      anatomyMount.innerHTML = `
+        <div style="display: flex; gap: 20px; justify-content: center; width: 100%;">
+          <div style="width: 120px; height: 190px;">
+            ${renderBodySvg({ view: "front", highlightMuscles: heatmap, monochrome: true })}
+          </div>
+          <div style="width: 120px; height: 190px;">
+            ${renderBodySvg({ view: "back", highlightMuscles: heatmap, monochrome: true })}
+          </div>
+        </div>
+      `;
+    }
+
+    const musclesList = document.getElementById("summaryMusclesList");
+    if (musclesList) {
+      const activeMuscles = Object.entries(heatmap)
+        .filter(([_, val]) => val > 0)
+        .map(([key, _]) => translateMuscle(key));
+      const uniqueMuscles = [...new Set(activeMuscles)];
+      musclesList.innerHTML = uniqueMuscles.length > 0
+        ? uniqueMuscles.map(m => `<span class="summary-muscle-pill">${m}</span>`).join('')
+        : '<span class="summary-muscle-pill">Cuerpo Completo</span>';
+    }
+
+    // Ocultar barra de rutina activa y estado
     clearActiveWorkout();
     this.isWorkoutActive = false;
     this.activeRoutine = null;
 
-    // Ocultar barra de rutina activa y pill del header
     const activeBar = document.getElementById("routineActiveBar");
     if (activeBar) activeBar.style.display = "none";
-
     this.updateHeaderSessionPill();
 
-    // Regresar al collage de rutinas
-    this.collage.renderRoutines(getRoutines());
+    // Abrir Modal de Resumen Minimalista
+    const summaryModal = document.getElementById("workoutSummaryModal");
+    if (summaryModal) {
+      summaryModal.classList.add("active");
+    }
+  }
 
-    // Abrir automáticamente el modal de Perfil para ver la publicación con el Heatmap
-    this.openProfileModal();
+  setupSummaryModalEvents() {
+    const summaryModal = document.getElementById("workoutSummaryModal");
+    const btnSaveClose = document.getElementById("btnSummarySaveAndClose");
+    const btnClose = document.getElementById("btnCloseSummaryModal");
+
+    const handleClose = () => {
+      soundManager.play("tap");
+      if (this.pendingWorkoutPost) {
+        saveWorkoutPost(this.pendingWorkoutPost);
+        this.pendingWorkoutPost = null;
+      }
+      if (summaryModal) summaryModal.classList.remove("active");
+      this.collage.renderRoutines(getRoutines());
+    };
+
+    if (btnSaveClose) btnSaveClose.addEventListener("click", handleClose);
+    if (btnClose) btnClose.addEventListener("click", handleClose);
   }
 
   setupSetLoggerEvents() {
@@ -1506,7 +1562,7 @@ class AppEditorialController {
           name: this.selectedExerciseForDetail.name,
           primaryMuscles: this.selectedExerciseForDetail.primary_muscles || ["chest"],
           muscleGroup: this.selectedExerciseForDetail.muscle_group || "general",
-          image: this.selectedExerciseForDetail.image || "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=600",
+          image: ExerciseFigure.getDataUri(this.selectedExerciseForDetail),
           restTime: this.selectedExerciseForDetail.default_rest || 60,
           targetSetsReps: `${this.selectedExerciseForDetail.default_sets || 4} series × ${this.selectedExerciseForDetail.default_reps || 10} reps`,
           notes: this.selectedExerciseForDetail.description || "",
@@ -1568,11 +1624,11 @@ class AppEditorialController {
     container.innerHTML = results.map((ex, idx) => {
       const orderStr = String(idx + 1).padStart(2, '0');
       const muscle = (ex.primary_muscles_es && ex.primary_muscles_es[0]) || ex.muscle_group || 'General';
-      const img = ex.image || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400';
+      const img = ExerciseFigure.getDataUri(ex);
 
       return `
         <div class="catalog-tile" data-exercise-id="${ex.id}">
-          <img src="${img}" alt="${ex.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400'" />
+          <img src="${img}" alt="${ex.name}" loading="lazy" />
           <div class="catalog-tile-gradient"></div>
           <div class="catalog-tile-header">
             <span class="catalog-tile-order">${orderStr}</span>
@@ -1633,7 +1689,7 @@ class AppEditorialController {
         `;
       } else {
         videoContainer.innerHTML = `
-          <img src="${ex.image || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=800'}" alt="${ex.name}" />
+          <img src="${ExerciseFigure.getDataUri(ex)}" alt="${ex.name}" />
         `;
       }
     }

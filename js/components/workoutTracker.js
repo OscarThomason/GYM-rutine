@@ -3,6 +3,7 @@ import { soundManager } from '../services/sound.js';
 import { restTimer, workoutChronometer } from '../services/timer.js';
 import { saveWorkoutPost, saveActiveWorkout, clearActiveWorkout } from '../services/storage.js';
 import { calculateWorkoutMuscleHeatmap } from '../data/muscleMap.js';
+import { ExerciseFigure } from './exerciseFigure.js';
 
 export class WorkoutTracker {
   constructor(options = {}) {
@@ -95,15 +96,12 @@ export class WorkoutTracker {
 
         <div class="workout-live-metrics">
           <div class="metric-pill">
-            <span class="metric-icon">⏱️</span>
             <span class="metric-val" id="workoutTimerDisplay">00:00</span>
           </div>
           <div class="metric-pill">
-            <span class="metric-icon">⚖️</span>
             <span class="metric-val" id="workoutVolumeDisplay">${stats.totalVolumeKg.toLocaleString()} kg</span>
           </div>
           <div class="metric-pill">
-            <span class="metric-icon">✓</span>
             <span class="metric-val" id="workoutSetsDisplay">${stats.completedSets}/${stats.totalSets}</span>
           </div>
         </div>
@@ -120,7 +118,6 @@ export class WorkoutTracker {
       <div class="rest-timer-dock" id="restTimerDock">
         <div class="rest-timer-content">
           <div class="rest-timer-label">
-            <span class="rest-icon">⏳</span>
             <span>DESCANSO ACTIVO:</span>
             <strong class="rest-digits" id="restTimerDigits">01:00</strong>
           </div>
@@ -136,7 +133,7 @@ export class WorkoutTracker {
       <div class="workout-body-container">
         <!-- Campo para indicar Gimnasio -->
         <div class="workout-gym-row">
-          <label class="gym-label">📍 Gimnasio / Ubicación:</label>
+          <label class="gym-label">Gimnasio / Ubicación:</label>
           <input type="text" class="gym-input" id="workoutGymName" value="${this.activeRoutine.gymName || ''}" placeholder="Ej. SmartFit, Iron Temple, En Casa..." />
         </div>
 
@@ -151,21 +148,21 @@ export class WorkoutTracker {
                   <div class="ex-header-left">
                     <span class="ex-order-number">#${orderStr}</span>
                     <div class="ex-thumb-mini">
-                      <img src="${ex.image || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=200'}" alt="${ex.name}" />
+                      <img src="${ExerciseFigure.getDataUri(ex)}" alt="${ex.name}" />
                     </div>
                     <div>
                       <h3 class="ex-name-heading">${ex.name}</h3>
                       <div class="ex-meta-row">
                         <span class="ex-muscle-pill">${primaryM.toUpperCase()}</span>
-                        <span class="ex-rest-pill">⏱️ Descanso: ${ex.restTime || 60}s</span>
-                        ${ex.isSupersetWithNext ? '<span class="ex-superset-pill">🔗 COMBINADO (SUPERSET)</span>' : ''}
+                        <span class="ex-rest-pill">Descanso: ${ex.restTime || 60}s</span>
+                        ${ex.isSupersetWithNext ? '<span class="ex-superset-pill">COMBINADO (SUPERSET)</span>' : ''}
                       </div>
                     </div>
                   </div>
 
                   <div class="ex-header-right">
                     <button class="btn-toggle-video" data-ex-idx="${exIdx}" title="Ver demostración en video">
-                      🎬 Video
+                      Ver Video
                     </button>
                   </div>
                 </div>

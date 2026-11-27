@@ -3,6 +3,7 @@ import { getRoutines, saveRoutine } from '../services/storage.js';
 import { EXERCISES, searchExercises } from '../data/exercises.js';
 import { translateExerciseName, translateMuscle, getExerciseVideoInfo } from '../data/translator.js';
 import { soundManager } from '../services/sound.js';
+import { ExerciseFigure } from './exerciseFigure.js';
 
 export class RoutineManager {
   constructor(options = {}) {
@@ -48,7 +49,7 @@ export class RoutineManager {
           originalName: item.name || item.exerciseA?.originalName || item.name,
           primaryMuscles: item.primaryMuscles || item.exerciseA?.primaryMuscles || ["chest"],
           muscleGroup: item.muscleGroup || item.exerciseA?.muscleGroup || "chest",
-          image: item.image || item.exerciseA?.image || "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400",
+          image: ExerciseFigure.getDataUri(item),
           video: item.video || item.exerciseA?.video || "",
           video_id: item.video_id || item.exerciseA?.video_id || null,
           targetSets: (item.sets || []).length || 3,
@@ -213,7 +214,7 @@ export class RoutineManager {
 
             <!-- Mitad Ejercicio A -->
             <div class="superserie-half half-a">
-              <img src="${exA.image || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400'}" alt="${exA.name}" class="superserie-img" />
+              <img src="${ExerciseFigure.getDataUri(exA)}" alt="${exA.name}" class="superserie-img" />
               <div class="superserie-info-overlay">
                 <span class="sub-letter-badge">${order}A</span>
                 <h4 class="sub-exercise-name">${exA.name}</h4>
@@ -223,7 +224,7 @@ export class RoutineManager {
 
             <!-- Mitad Ejercicio B -->
             <div class="superserie-half half-b">
-              <img src="${exB.image || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400'}" alt="${exB.name}" class="superserie-img" />
+              <img src="${ExerciseFigure.getDataUri(exB)}" alt="${exB.name}" class="superserie-img" />
               <div class="superserie-info-overlay">
                 <span class="sub-letter-badge">${order}B</span>
                 <h4 class="sub-exercise-name">${exB.name}</h4>
@@ -239,7 +240,7 @@ export class RoutineManager {
                 <button type="button" class="btn-stepper-micro" data-action="plus-set" data-index="${index}">+</button>
               </div>
 
-              <span class="rest-indicator-inline tabular-nums">⏱️ ${restSec}s desc</span>
+              <span class="rest-indicator-inline tabular-nums">${restSec}s desc</span>
 
               <button type="button" class="btn-tile-remove" data-action="remove-block" data-index="${index}" title="Eliminar bloque">✕</button>
             </div>
@@ -255,7 +256,7 @@ export class RoutineManager {
 
         tilesHtml += `
           <div class="builder-tile builder-tile-single" data-block-index="${index}">
-            <img src="${ex.image || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400'}" alt="${ex.name}" class="tile-single-bg" />
+            <img src="${ExerciseFigure.getDataUri(ex)}" alt="${ex.name}" class="tile-single-bg" />
             <div class="tile-single-gradient"></div>
 
             <div class="tile-top-header">
@@ -470,13 +471,13 @@ export class RoutineManager {
     container.innerHTML = results.map(ex => {
       const nameEs = ex.name_es || translateExerciseName(ex.name);
       const muscle = translateMuscle(ex.muscle_group || ex.primary_muscles?.[0]);
-      const img = ex.image || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=300';
+      const img = ExerciseFigure.getDataUri(ex);
       const videoInfo = getExerciseVideoInfo(ex);
 
       return `
         <div class="drawer-catalog-card" data-exercise-id="${ex.id}">
           <div class="catalog-card-thumb">
-            <img src="${img}" alt="${nameEs}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=300'" />
+            <img src="${img}" alt="${nameEs}" loading="lazy" />
             <span class="card-muscle-pill">${muscle}</span>
           </div>
           <div class="catalog-card-body">
@@ -538,7 +539,7 @@ export class RoutineManager {
       originalName: exercise.name,
       primaryMuscles: exercise.primary_muscles || ["chest"],
       muscleGroup: exercise.muscle_group || "chest",
-      image: exercise.image || "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400",
+      image: ExerciseFigure.getDataUri(exercise),
       video: exercise.video || "",
       video_id: exercise.video_id || null,
       targetSets: 3,

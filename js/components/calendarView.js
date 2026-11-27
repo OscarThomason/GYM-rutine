@@ -107,7 +107,7 @@ export class CalendarView {
                   <span class="day-number">${dayNum}</span>
                   ${hasWorkouts ? `
                     <div class="workout-indicator-badge">
-                      <span class="indicator-flame">🔥</span>
+                      <span class="indicator-flame">●</span>
                       <span class="workout-count">${hasWorkouts.length}</span>
                     </div>
                     <div class="workout-names-tooltip">

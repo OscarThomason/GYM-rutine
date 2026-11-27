@@ -125,7 +125,13 @@ export class ProfileView {
     if (!posts || posts.length === 0) {
       return `
         <div class="empty-state-box">
-          <span class="empty-icon">🏋️</span>
+          <span class="empty-icon-monochrome">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.5">
+              <circle cx="12" cy="12" r="9"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </span>
           <h3>Aún no has completado ninguna rutina</h3>
           <p>Cuando finalices una sesión de entrenamiento, se publicará automáticamente en tu perfil con el cuerpo interactivo señalando las zonas musculares trabajadas, volumen y detalles.</p>
         </div>
@@ -156,10 +162,10 @@ export class ProfileView {
                   <div>
                     <h3 class="post-routine-title">${post.routineTitle}</h3>
                     <div class="post-timestamp">
-                      <span>📅 ${dateFormatted}</span>
+                      <span>${dateFormatted}</span>
                       <span>•</span>
-                      <span>⏰ ${timeFormatted}</span>
-                      ${post.gymName ? `<span>•</span><span>📍 ${post.gymName}</span>` : ''}
+                      <span>${timeFormatted}</span>
+                      ${post.gymName ? `<span>•</span><span>${post.gymName}</span>` : ''}
                     </div>
                   </div>
                 </div>
@@ -171,16 +177,16 @@ export class ProfileView {
               <div class="post-metrics-grid">
                 <div class="post-metric-item">
                   <span class="post-metric-lbl">TIEMPO TOTAL</span>
-                  <span class="post-metric-val">⏱️ ${post.formattedDuration || '45m'}</span>
+                  <span class="post-metric-val tabular-nums">${post.formattedDuration || '45m'}</span>
                 </div>
                 <div class="post-metric-item">
                   <span class="post-metric-lbl">VOLUMEN TOTAL</span>
-                  <span class="post-metric-val">⚖️ ${(post.totalVolumeKg || 0).toLocaleString()} kg</span>
+                  <span class="post-metric-val tabular-nums">${(post.totalVolumeKg || 0).toLocaleString()} kg</span>
                   <span class="post-metric-sub">(${(post.totalVolumeLb || 0).toLocaleString()} lb)</span>
                 </div>
                 <div class="post-metric-item">
                   <span class="post-metric-lbl">SERIES COMPLETADAS</span>
-                  <span class="post-metric-val">💪 ${post.completedSetsCount || 0} / ${post.totalSetsCount || 0}</span>
+                  <span class="post-metric-val tabular-nums">${post.completedSetsCount || 0} / ${post.totalSetsCount || 0}</span>
                 </div>
               </div>
 
@@ -202,7 +208,7 @@ export class ProfileView {
                     <h5>Grupos y Músculos Estimulados:</h5>
                     <div class="muscles-tags-list">
                       ${Object.keys(post.heatmap || {}).map(m => `
-                        <span class="muscle-tag-active">🔥 ${m.toUpperCase()}</span>
+                        <span class="muscle-tag-active">${m.toUpperCase()}</span>
                       `).join('') || '<span>General</span>'}
                     </div>
                   </div>
@@ -281,7 +287,7 @@ export class ProfileView {
                 return `
                   <div class="history-item">
                     <div class="history-item-header">
-                      <span class="history-date">📅 ${dStr}</span>
+                      <span class="history-date">${dStr}</span>
                       ${rec.notes ? `<span class="history-note">"${rec.notes}"</span>` : ''}
                     </div>
                     <div class="history-chips-grid">

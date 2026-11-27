@@ -43,12 +43,13 @@ export function renderBodySvg(options = {}) {
     highlightMuscles = {}, // { chest: 0.8, triceps: 0.5 } intensidad 0..1
     showMeasurementLines = false,
     measurements = {},
-    interactive = false
+    interactive = false,
+    monochrome = false
   } = options;
 
   const isFront = view === "front";
-  const primaryAccent = "#A64B23";
-  const glowAccent = "#FF6B35";
+  const primaryAccent = monochrome ? "#FFFFFF" : "#A64B23";
+  const glowAccent = monochrome ? "#FFFFFF" : "#FF6B35";
 
   // Función auxiliar para color del músculo
   function getMuscleFill(muscleKey) {
@@ -59,11 +60,15 @@ export function renderBodySvg(options = {}) {
       }
     }
     if (intensity > 0) {
+      if (monochrome) {
+        const alpha = Math.min(1.0, 0.45 + intensity * 0.55);
+        return `rgba(255, 255, 255, ${alpha})`;
+      }
       // De naranja sutil a naranja neón brillante
       const alpha = Math.min(0.95, 0.35 + intensity * 0.6);
       return `rgba(255, 107, 53, ${alpha})`;
     }
-    return "#1a1e24";
+    return monochrome ? "#101010" : "#1a1e24";
   }
 
   function getMuscleStroke(muscleKey) {
@@ -73,7 +78,10 @@ export function renderBodySvg(options = {}) {
         intensity = Math.max(intensity, highlightMuscles[exMuscle]);
       }
     }
-    return intensity > 0 ? "#FF8C5A" : "#2a313d";
+    if (intensity > 0) {
+      return monochrome ? "#FFFFFF" : "#FF8C5A";
+    }
+    return monochrome ? "#1e1e1e" : "#2a313d";
   }
 
   if (isFront) {
