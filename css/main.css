@@ -1,0 +1,658 @@
+/* ========================================================
+   GYM-RUTINE • SISTEMA EDITORIAL MINIMALISTA CONTEMPORÁNEO
+   Paleta monocromática ultra-clean, sin recuadros pesados y sin exceso de color
+   ======================================================== */
+
+:root {
+  --bg-black: #050505;
+  --bg-surface: #0a0a0a;
+  --bg-surface-elevated: #111111;
+  --bg-dropdown: #0d0d0d;
+
+  --color-white: #FAFAFA;
+  --color-gray-100: #E4E4E7;
+  --color-gray-400: #71717A;
+  --color-gray-600: #27272A;
+
+  /* Acento sutil apagado para microindicadores puntuales */
+  --accent-active: #E06D3B;
+  --accent-subtle: rgba(224, 109, 59, 0.12);
+
+  --grid-gap: 6px;
+  --border-editorial: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.2);
+
+  --font-editorial: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-editorial: cubic-bezier(0.87, 0, 0.13, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--bg-black);
+  color: var(--color-white);
+  font-family: var(--font-editorial);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+  user-select: none;
+}
+
+/* Números tabulares para cronómetros, repeticiones y cargas */
+.tabular-nums, .chip-value, .col-set-input, .rest-dock-time, .session-status-text, .dock-zoom-val, .hist-metric-val {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* ========================================================
+   PANTALLA DE AUTENTICACIÓN (LOGIN & REGISTRO)
+   Sin cajas ni recuadros (diseño editorial de línea pura)
+   ======================================================== */
+
+.auth-viewport {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--bg-black);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  transition: opacity 0.4s ease, transform 0.4s var(--ease-spring);
+}
+
+.auth-box {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.auth-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.auth-header .logo-circles {
+  width: 2.4rem;
+  height: 1.3rem;
+}
+
+.auth-title {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--color-white);
+}
+
+.auth-subtitle {
+  font-size: 12px;
+  color: var(--color-gray-400);
+  font-weight: 400;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-field label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--color-gray-400);
+  text-transform: uppercase;
+}
+
+.auth-field input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--color-white);
+  font-family: var(--font-editorial);
+  font-size: 14px;
+  padding: 8px 0;
+  transition: border-color 0.2s ease;
+  border-radius: 0;
+}
+
+.auth-field input:focus {
+  outline: none;
+  border-bottom-color: var(--color-white);
+}
+
+.auth-field input::placeholder {
+  color: var(--color-gray-600);
+}
+
+.auth-error-msg {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-active);
+  min-height: 16px;
+  line-height: 1.4;
+}
+
+.btn-auth-submit {
+  background: #FAFAFA;
+  color: #050505;
+  border: none;
+  padding: 12px;
+  font-family: var(--font-editorial);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+  letter-spacing: 0.02em;
+}
+
+.btn-auth-submit:hover {
+  background: #E4E4E7;
+  transform: translateY(-1px);
+}
+
+.auth-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1.2rem;
+  margin-top: 0.5rem;
+}
+
+.auth-link {
+  font-size: 11px;
+  color: var(--color-gray-400);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.auth-link:hover {
+  color: var(--color-white);
+}
+
+/* ========================================================
+   1. BARRA SUPERIOR MINIMALISTA CONTEMPORÁNEA (4 ELEMENTOS)
+   ======================================================== */
+
+.app-header-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 54px;
+  padding: 0 2rem;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(to bottom, rgba(5, 5, 5, 0.95) 0%, rgba(5, 5, 5, 0.4) 80%, transparent 100%);
+  pointer-events: none;
+}
+
+.app-header-bar > * {
+  pointer-events: auto;
+}
+
+/* 1. Marca (Izquierda): Isotipo + GYM-RUTINE */
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.logo-circles {
+  position: relative;
+  width: 2.2rem;
+  height: 1.2rem;
+}
+
+.circle {
+  position: absolute;
+  border-radius: 50%;
+  transition: transform 0.3s var(--ease-spring);
+  width: 1.15rem;
+  height: 1.15rem;
+  background-color: var(--color-white);
+  top: 50%;
+}
+
+.circle-1 {
+  left: 0;
+  transform: translate(0, -50%);
+}
+
+.circle-2 {
+  left: 0.65rem;
+  transform: translate(0, -50%);
+  background-color: rgba(255, 255, 255, 0.4);
+  mix-blend-mode: screen;
+}
+
+.header-brand:hover .circle-1 {
+  transform: translate(-0.2rem, -50%);
+}
+
+.header-brand:hover .circle-2 {
+  transform: translate(0.2rem, -50%);
+}
+
+.brand-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--color-white);
+}
+
+/* 2. Menú Desplegable Único (Menú, sin signos +) */
+.header-menu-wrapper {
+  position: relative;
+  margin-left: 1.5rem;
+}
+
+.btn-menu-trigger {
+  background: transparent;
+  border: none;
+  color: var(--color-gray-100);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: color 0.15s ease, opacity 0.15s ease;
+  position: relative;
+}
+
+.btn-menu-trigger::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  background: var(--color-white);
+  transform: scaleX(0);
+  transition: transform 0.2s ease;
+}
+
+.btn-menu-trigger:hover::after, .btn-menu-trigger.active::after {
+  transform: scaleX(1);
+}
+
+.btn-menu-trigger:hover, .btn-menu-trigger.active {
+  color: var(--color-white);
+}
+
+.menu-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: 170px;
+  background: var(--bg-dropdown);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.95);
+  border-radius: 2px;
+  padding: 6px 0;
+  display: none;
+  flex-direction: column;
+  z-index: 1500;
+  backdrop-filter: blur(20px);
+}
+
+.menu-dropdown.open {
+  display: flex;
+  animation: dropdownFade 0.15s ease;
+}
+
+@keyframes dropdownFade {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dropdown-item {
+  background: transparent;
+  border: none;
+  color: var(--color-gray-400);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  padding: 8px 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  width: 100%;
+}
+
+.dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-white);
+  padding-left: 20px;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 6px 0;
+}
+
+.dropdown-item-danger {
+  color: #A1A1AA;
+}
+
+.dropdown-item-danger:hover {
+  color: #EF4444;
+}
+
+/* 3. Indicador de Sesión Activa (Centro): Pill ultraligero translúcido */
+.header-active-session {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9999px;
+  padding: 5px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.header-active-session:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.session-status-dot {
+  color: var(--accent-active);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.session-status-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-white);
+}
+
+/* 4. Botón Único de Sonido (Derecha): Sin recuadros */
+.header-sound-col {
+  display: flex;
+  align-items: center;
+}
+
+.btn-sound-minimal {
+  background: transparent;
+  border: none;
+  color: var(--color-gray-400);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.btn-sound-minimal:hover {
+  color: var(--color-white);
+}
+
+.btn-sound-minimal.muted {
+  color: var(--color-gray-600);
+}
+
+/* ========================================================
+   BARRA FLOTANTE CONTEXTUAL DE NIVEL 2 (RUTINA ACTIVA)
+   ======================================================== */
+
+.routine-active-bar {
+  position: fixed;
+  top: 54px;
+  left: 0;
+  width: 100vw;
+  padding: 0.75rem 2rem;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(5, 5, 5, 0.88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-subtle);
+  animation: barSlideDown 0.25s var(--ease-spring);
+}
+
+@keyframes barSlideDown {
+  from { transform: translateY(-10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.active-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.btn-back-to-routines {
+  background: transparent;
+  border: none;
+  color: var(--color-gray-400);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 6px 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.15s ease;
+}
+
+.btn-back-to-routines:hover {
+  color: var(--color-white);
+}
+
+.active-routine-badge-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.active-routine-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-white);
+  letter-spacing: -0.01em;
+}
+
+.active-routine-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-gray-400);
+  letter-spacing: 0.05em;
+}
+
+.active-bar-center {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.active-metric-chip {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  padding: 3px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.chip-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--color-gray-400);
+  text-transform: uppercase;
+}
+
+.chip-value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+.chip-progress {
+  color: var(--color-white);
+}
+
+/* Botón Iniciar Rutina (Blanco puro elegante) */
+.btn-start-workout-action {
+  background: #FAFAFA;
+  border: none;
+  color: #050505;
+  font-family: var(--font-editorial);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 7px 16px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-start-workout-action:hover {
+  background: #E4E4E7;
+  transform: translateY(-1px);
+}
+
+/* Botón Terminar Rutina */
+.btn-finish-workout-editorial {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--color-white);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 6px 14px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-finish-workout-editorial:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* ========================================================
+   2. BARRA DE ZOOM COMPACTA AUTO-OCULTABLE
+   [ - ]  80%  [ + ]  [ FIT ]
+   ======================================================== */
+
+.zoom-dock-autohide {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translate(-50%, 150%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1000;
+  background: rgba(10, 10, 10, 0.9);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  padding: 3px 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.95);
+  transition: transform 0.3s var(--ease-spring), opacity 0.3s ease;
+}
+
+.zoom-dock-autohide.visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: all;
+}
+
+.btn-dock-zoom, .btn-dock-fit {
+  background: transparent;
+  border: none;
+  color: var(--color-gray-400);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 5px 8px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.btn-dock-zoom:hover, .btn-dock-fit:hover {
+  color: var(--color-white);
+}
+
+.dock-zoom-val {
+  color: var(--color-white);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 6px;
+  letter-spacing: 0.05em;
+  min-width: 40px;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .app-header-bar {
+    padding: 0 1rem;
+  }
+  .header-active-session {
+    max-width: 140px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .routine-active-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 0.8rem 1rem;
+  }
+}

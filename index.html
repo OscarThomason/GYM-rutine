@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GYM-RUTINE • Sistema Editorial de Entrenamiento</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono (con tabular-nums) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Estilos del Sistema Editorial Minimalista Contemporáneo -->
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/gallery.css" />
+  <link rel="stylesheet" href="css/workout.css" />
+  <link rel="stylesheet" href="css/profile.css" />
+  <link rel="stylesheet" href="css/calendar.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body class="editorial-body">
+  <!-- Preloader Animado con Canvas de Ondas Concéntricas -->
+  <div id="preloader-overlay"></div>
+
+  <!-- PANTALLA DE AUTENTICACIÓN (LOGIN & REGISTRO) • ESTILO MINIMALISTA ULTRA-CLEAN -->
+  <div class="auth-viewport" id="authViewport" style="display: none;">
+    <div class="auth-box">
+      <!-- Isotipo Minimalista SVG de GYM-RUTINE -->
+      <header class="auth-header">
+        <div class="logo-circles">
+          <div class="circle circle-1"></div>
+          <div class="circle circle-2"></div>
+        </div>
+        <h1 class="auth-title">GYM-RUTINE</h1>
+        <p class="auth-subtitle" id="authSubtitle">Iniciar Sesión</p>
+      </header>
+
+      <!-- Formulario de Inicio de Sesión -->
+      <form class="auth-form" id="loginForm" autocomplete="on">
+        <div class="auth-field">
+          <label for="loginUsername">Usuario</label>
+          <input type="text" id="loginUsername" name="username" placeholder="demo" required autocomplete="username" />
+        </div>
+        <div class="auth-field">
+          <label for="loginPassword">Contraseña</label>
+          <input type="password" id="loginPassword" name="password" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+
+        <div class="auth-error-msg" id="loginErrorMsg"></div>
+
+        <button type="submit" class="btn-auth-submit" id="btnLoginSubmit">
+          Entrar
+        </button>
+      </form>
+
+      <!-- Formulario de Registro (Alternable) -->
+      <form class="auth-form" id="registerForm" style="display: none;" autocomplete="on">
+        <div class="auth-field">
+          <label for="regUsername">Usuario</label>
+          <input type="text" id="regUsername" name="username" placeholder="Nombre o alias" required autocomplete="username" />
+        </div>
+        <div class="auth-field">
+          <label for="regEmail">Correo electrónico (opcional)</label>
+          <input type="email" id="regEmail" name="email" placeholder="atleta@gymrutine.com" autocomplete="email" />
+        </div>
+        <div class="auth-field">
+          <label for="regPassword">Contraseña</label>
+          <input type="password" id="regPassword" name="password" placeholder="••••••••" required autocomplete="new-password" />
+        </div>
+
+        <div class="auth-error-msg" id="registerErrorMsg"></div>
+
+        <button type="submit" class="btn-auth-submit" id="btnRegisterSubmit">
+          Crear cuenta
+        </button>
+      </form>
+
+      <!-- Enlaces Inferiores Discretos -->
+      <footer class="auth-footer">
+        <a href="#" class="auth-link" id="linkForgotPassword">¿Olvidaste tu contraseña?</a>
+        <a href="#" class="auth-link" id="linkToggleAuthMode">Crear cuenta</a>
+      </footer>
+    </div>
+  </div>
+
+  <!-- BARRA SUPERIOR MINIMALISTA CONTEMPORÁNEA (4 ELEMENTOS SIN RECUADROS PESADOS) -->
+  <header class="app-header-bar" id="appHeaderBar">
+    <!-- 1. Marca (Izquierda): Isotipo + GYM-RUTINE -->
+    <div class="header-brand" id="brandBtn" title="Ir a Mis Rutinas">
+      <div class="logo-circles">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+      </div>
+      <span class="brand-title">GYM-RUTINE</span>
+    </div>
+
+    <!-- 2. Menú Desplegable Único (Menú, sin signos + duplicados) -->
+    <div class="header-menu-wrapper" id="headerMenuWrapper">
+      <button type="button" class="btn-menu-trigger" id="btnMenuTrigger">
+        <span>Menú</span>
+      </button>
+      <div class="menu-dropdown" id="menuDropdown">
+        <button type="button" class="dropdown-item" data-action="routines">Mis Rutinas</button>
+        <button type="button" class="dropdown-item" data-action="new-routine">Nueva Rutina</button>
+        <button type="button" class="dropdown-item" data-action="catalog">Catálogo</button>
+        <button type="button" class="dropdown-item" data-action="history">Historia</button>
+        <button type="button" class="dropdown-item" data-action="profile">Perfil</button>
+        <div class="dropdown-divider"></div>
+        <button type="button" class="dropdown-item dropdown-item-danger" data-action="logout">Cerrar Sesión</button>
+      </div>
+    </div>
+
+    <!-- 3. Indicador de Sesión Activa (Centro): Pill ultraligero sin borde pesado -->
+    <div class="header-active-session" id="headerActiveSession" style="display: none;" title="Regresar a la sesión en curso">
+      <span class="session-status-dot">•</span>
+      <span class="session-status-text" id="headerSessionText">Leg Day — 00:00</span>
+    </div>
+
+    <!-- 4. Botón Único de Sonido (Derecha): Icono SVG limpio sin cajas -->
+    <div class="header-sound-col">
+      <button type="button" class="btn-sound-minimal active" id="btnSoundMinimal" title="Activar / Silenciar Sonido">
+        <svg class="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg class="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" style="display:none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+      <canvas id="soundWaveCanvas" width="32" height="16" style="display:none;"></canvas>
+    </div>
+  </header>
+
+  <!-- Barra Flotante Contextual para Nivel 2 (Detalle y Ejecución de Rutina) -->
+  <div class="routine-active-bar" id="routineActiveBar" style="display: none;">
+    <div class="active-bar-left">
+      <button type="button" class="btn-back-to-routines" id="btnBackToRoutines">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Volver</span>
+      </button>
+      <div class="active-routine-badge-box">
+        <h2 class="active-routine-title" id="activeRoutineBarTitle">Push Day</h2>
+        <span class="active-routine-meta" id="activeRoutineBarMeta">6 ejercicios • ~45 min</span>
+      </div>
+    </div>
+
+    <div class="active-bar-center" id="activeBarCenterMetrics" style="display: none;">
+      <div class="active-metric-chip">
+        <span class="chip-label">Tiempo</span>
+        <span class="chip-value" id="activeRoutineTimer">00:00</span>
+      </div>
+      <div class="active-metric-chip">
+        <span class="chip-label">Volumen</span>
+        <span class="chip-value" id="activeRoutineVolume">0 kg</span>
+      </div>
+      <div class="active-metric-chip">
+        <span class="chip-label">Progreso</span>
+        <span class="chip-value chip-progress" id="activeRoutineProgress">0 / 0</span>
+      </div>
+    </div>
+
+    <div class="active-bar-right">
+      <!-- Botón para Iniciar Rutina manualmente -->
+      <button type="button" class="btn-start-workout-action" id="btnStartWorkoutAction">
+        Iniciar Rutina
+      </button>
+      <!-- Botón para Terminar Rutina (oculto hasta que se inicie) -->
+      <button type="button" class="btn-finish-workout-editorial" id="btnFinishWorkoutEditorial" style="display: none;">
+        Terminar Rutina
+      </button>
+    </div>
+  </div>
+
+  <!-- LIENZO FULL-BLEED (100vw x 100vh): Mosaico Collage Dinámico -->
+  <main class="collage-viewport" id="collageViewport">
+    <div class="collage-canvas-wrapper" id="collageCanvasWrapper">
+      <div class="collage-grid" id="collageGrid">
+        <!-- Generado dinámicamente:
+             Nivel 1: Collage de Rutinas Guardadas
+             Nivel 2: Collage de Ejercicios de la Rutina
+        -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Nivel 3: Modal / Drawer Minimalista de Registro de Series -->
+  <div class="set-logger-modal" id="setLoggerModal">
+    <div class="set-logger-backdrop" id="setLoggerBackdrop"></div>
+    <div class="set-logger-card">
+      <!-- Header del Registro -->
+      <div class="logger-header">
+        <div class="logger-header-left">
+          <div class="logger-top-meta">
+            <span class="logger-order-badge" id="loggerOrderBadge">Ejercicio 01</span>
+            <span class="logger-superserie-badge" id="loggerSuperserieBadge" style="display: none;">SUPERSERIE</span>
+          </div>
+          <h2 class="logger-exercise-name" id="loggerExerciseName">Press de Banca Plano</h2>
+          <div class="logger-badges-row" id="loggerBadgesRow">
+            <span class="logger-badge" id="loggerMuscleBadge">Pecho</span>
+            <span class="logger-badge" id="loggerTargetBadge">4 series × 8-10 reps</span>
+            <span class="logger-badge logger-badge-rest" id="loggerRestBadge">⏱️ 90s</span>
+            <button type="button" class="btn-demo-video" id="btnLoggerVideo">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <span>Ver video / técnica</span>
+            </button>
+          </div>
+        </div>
+        <button type="button" class="logger-close-btn" id="btnCloseSetLogger" title="Cerrar ventana">&times;</button>
+      </div>
+
+      <!-- Preview de Imagen / Historial (o Dual para Superserie) -->
+      <div class="logger-media-row" id="loggerMediaRow">
+        <div class="logger-thumb-box">
+          <img src="" id="loggerExerciseImg" alt="Ejercicio" />
+        </div>
+        <div class="logger-history-note">
+          <span class="hist-label">Historial y técnica:</span>
+          <p class="hist-text" id="loggerHistoryText">Controla el rango de movimiento completo con cadencia constante.</p>
+        </div>
+      </div>
+
+      <!-- Tabla Interactiva de Series (Soporta ejercicio regular y superseries) -->
+      <div class="logger-table-wrapper" id="loggerTableWrapper">
+        <div class="logger-table-header" id="loggerTableHeader">
+          <span>Serie</span>
+          <span>Anterior</span>
+          <span>Carga</span>
+          <span>Unidad</span>
+          <span>Reps</span>
+          <span>Hecha</span>
+        </div>
+        <div class="logger-table-body" id="loggerSetsRows">
+          <!-- Filas de series inyectadas dinámicamente por JS -->
+        </div>
+      </div>
+
+      <!-- Acciones de series -->
+      <div class="logger-series-actions">
+        <button type="button" class="btn-logger-sec" id="btnLoggerAddSet">+ Añadir Serie</button>
+        <button type="button" class="btn-logger-sec btn-logger-del" id="btnLoggerRemoveSet">− Eliminar Serie</button>
+      </div>
+
+      <!-- Campo de Nota del Ejercicio -->
+      <div class="logger-notes-field">
+        <label for="loggerExNotes">Nota del ejercicio</label>
+        <input type="text" id="loggerExNotes" placeholder="Sensaciones, RPE, ajuste de banco o cadencia..." />
+      </div>
+
+      <!-- Dock de Descanso Integrado Ultra Minimalista -->
+      <div class="logger-rest-dock" id="loggerRestDock" style="display: none;">
+        <div class="rest-dock-left">
+          <span class="rest-dock-label">DESCANSO</span>
+          <strong class="rest-dock-time tabular-nums" id="loggerRestTime">01:30</strong>
+        </div>
+        <div class="rest-dock-right">
+          <button type="button" class="btn-rest-ctl" id="btnRestMinus15">−15s</button>
+          <button type="button" class="btn-rest-ctl" id="btnRestTogglePause">Pausar</button>
+          <button type="button" class="btn-rest-ctl" id="btnRestPlus15">+15s</button>
+          <button type="button" class="btn-rest-ctl btn-rest-omit" id="btnRestSkip">Omitir</button>
+        </div>
+      </div>
+
+      <!-- Botón Principal: Guardar y Avanzar Secuencialmente -->
+      <div class="logger-footer-action">
+        <button type="button" class="btn-save-and-next" id="btnSaveAndNext">
+          <span>Guardar y siguiente</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA INFERIOR DE ZOOM COMPACTA (AUTO-OCULTABLE: [ - ] 80% [ + ] [ FIT ]) -->
+  <div class="zoom-dock-autohide" id="zoomDockAutohide">
+    <button type="button" class="btn-dock-zoom" id="btnZoomOut" title="Alejar">[ − ]</button>
+    <span class="dock-zoom-val" id="dockZoomVal">80%</span>
+    <button type="button" class="btn-dock-zoom" id="btnZoomIn" title="Acercar">[ + ]</button>
+    <button type="button" class="btn-dock-fit" id="btnZoomFit" title="Ajustar">[ FIT ]</button>
+  </div>
+
+  <!-- MODALES EDITORIALES (DISEÑO MONOCROMÁTICO OSCURO ULTRA-CLEAN) -->
+
+  <!-- 1. Modal Catálogo de Ejercicios en Mosaico -->
+  <div class="modal-overlay" id="catalogModal">
+    <div class="modal-window modal-window-wide modal-dark-editorial">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Catálogo</h2>
+          <span class="modal-subtitle">872 ejercicios de Exercemus</span>
+        </div>
+        <button class="modal-close" id="btnCloseCatalog">&times;</button>
+      </div>
+      <div class="modal-search-bar">
+        <div class="search-input-wrapper">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="catalogSearchInput" placeholder="Buscar por ejercicio o músculo..." />
+        </div>
+        <div class="catalog-filters-row" id="catalogFiltersRow">
+          <button type="button" class="btn-filter-tag active" data-group="all">Todos</button>
+          <button type="button" class="btn-filter-tag" data-group="chest">Pecho</button>
+          <button type="button" class="btn-filter-tag" data-group="back">Espalda</button>
+          <button type="button" class="btn-filter-tag" data-group="legs">Piernas</button>
+          <button type="button" class="btn-filter-tag" data-group="shoulders">Hombros</button>
+          <button type="button" class="btn-filter-tag" data-group="arms">Brazos</button>
+          <button type="button" class="btn-filter-tag" data-group="core">Core</button>
+        </div>
+      </div>
+      <div class="catalog-mosaic-grid" id="catalogResultsContainer">
+        <!-- Renderizado de ejercicios en mosaico -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle de Ejercicio del Catálogo (Video + Explicación de Exercemus) -->
+  <div class="modal-overlay" id="exerciseDetailModal">
+    <div class="modal-window modal-dark-editorial" style="max-width: 680px;">
+      <div class="modal-header">
+        <div>
+          <span class="modal-subtitle" id="detailExMuscleGroup">Pecho</span>
+          <h2 class="modal-title" id="detailExName">Nombre del Ejercicio</h2>
+        </div>
+        <button class="modal-close" id="btnCloseExerciseDetail">&times;</button>
+      </div>
+      <div class="modal-body-scrollable">
+        <div class="detail-video-container" id="detailVideoContainer">
+          <!-- Video embed o imagen ampliada -->
+        </div>
+        <div class="detail-section">
+          <h4 class="detail-section-title">Músculos Involucrados</h4>
+          <div class="detail-tags-row" id="detailMusclesRow"></div>
+        </div>
+        <div class="detail-section">
+          <h4 class="detail-section-title">Instrucciones de Ejecución</h4>
+          <ol class="detail-instructions-list" id="detailInstructionsList"></ol>
+        </div>
+        <div class="detail-section" id="detailTipsSection" style="display: none;">
+          <h4 class="detail-section-title">Consejos Técnicos</h4>
+          <ul class="detail-tips-list" id="detailTipsList"></ul>
+        </div>
+        <div class="detail-action-bar">
+          <button type="button" class="btn-action-primary" id="btnAddToCurrentRoutine">
+            Añadir a Rutina
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Modal HISTORIA (Calendario y Rutinas Realizadas) -->
+  <div class="modal-overlay" id="historyModal">
+    <div class="modal-window modal-window-wide modal-dark-editorial">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Historia</h2>
+          <span class="modal-subtitle">Registro y consistencia</span>
+        </div>
+        <button class="modal-close" id="btnCloseHistory">&times;</button>
+      </div>
+      <div class="modal-body-scrollable" id="historyModalMount">
+        <!-- Montaje de HistoryView -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Modal Perfil & Medidas Corporales con Silueta -->
+  <div class="modal-overlay" id="profileModal">
+    <div class="modal-window modal-window-wide modal-dark-editorial">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Perfil</h2>
+          <span class="modal-subtitle">Medidas corporales y progreso</span>
+        </div>
+        <button class="modal-close" id="btnCloseProfile">&times;</button>
+      </div>
+      <div class="modal-body-scrollable" id="profileModalMount">
+        <!-- Montaje de ProfileView -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Modal "Diseñar Nueva Rutina" (Constructor Collage Full-Bleed Inmersivo) -->
+  <div class="modal-overlay modal-overlay-builder" id="newRoutineModal">
+    <div class="modal-window modal-window-builder modal-dark-editorial">
+      <div class="modal-body-builder" id="newRoutineModalMount">
+        <!-- Montaje del constructor de rutinas tipo collage editorial -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Reproductor de Demostración / Video de Exercemus -->
+  <div class="modal-overlay" id="videoPlayerModal">
+    <div class="modal-window modal-dark-editorial" style="max-width: 640px; padding: 0;">
+      <div class="modal-header" style="padding: 1rem 1.5rem;">
+        <div>
+          <span class="modal-subtitle" id="videoPlayerSubtitle">Demostración Técnica</span>
+          <h3 class="modal-title" id="videoPlayerTitle">Video del Ejercicio</h3>
+        </div>
+        <button class="modal-close" id="btnCloseVideoPlayer">&times;</button>
+      </div>
+      <div class="video-modal-viewport" id="videoPlayerViewport" style="aspect-ratio: 16/9; background: #000; width: 100%;">
+        <!-- iframe o player dinámico -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Script Principal de la Aplicación -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

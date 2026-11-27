@@ -1,0 +1,553 @@
+/* ========================================================
+   GYM-RUTINE • PERFIL EDITORIAL, MEDIDAS EN CM & POSTS
+   ======================================================== */
+
+.profile-hero-card {
+  background: #0d0f14;
+  border: 1px solid var(--border-editorial);
+  border-radius: 2px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.profile-user-summary {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.profile-avatar-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 2px;
+  background: var(--accent-neon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 800;
+  color: #000000;
+  box-shadow: 0 0 20px var(--accent-neon-glow);
+}
+
+.profile-user-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-white);
+  margin-bottom: 2px;
+  letter-spacing: -0.02em;
+}
+
+.profile-user-bio {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-gray-400);
+  letter-spacing: 0.08em;
+}
+
+.profile-quick-stats {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.profile-stat-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-number {
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--color-white);
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-gray-400);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Pestañas */
+.profile-tabs-bar {
+  display: flex;
+  gap: 0.6rem;
+  border-bottom: 1px solid var(--border-editorial);
+  margin-bottom: 2rem;
+  padding-bottom: 0.5rem;
+}
+
+.profile-tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-gray-400);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  padding: 0.7rem 1.2rem;
+  border-radius: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.profile-tab-btn:hover {
+  color: var(--color-white);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.profile-tab-btn.active {
+  color: var(--color-white);
+  background: rgba(255, 255, 255, 0.08);
+  border-bottom: 2px solid var(--accent-neon);
+}
+
+/* Silueta Anatómica con Líneas Guía en CM */
+.measurements-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 2rem;
+  align-items: start;
+}
+
+.body-measurement-card {
+  background: #0d0f14;
+  border: 1px solid var(--border-editorial);
+  border-radius: 2px;
+  padding: 2rem;
+}
+
+.body-widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.widget-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: var(--color-white);
+  margin-bottom: 4px;
+}
+
+.widget-subtitle {
+  font-size: 12px;
+  color: var(--color-gray-400);
+}
+
+.view-switch-btns {
+  display: flex;
+  background: #14171d;
+  border: 1px solid var(--border-editorial);
+  border-radius: 2px;
+  padding: 2px;
+}
+
+.btn-view-toggle {
+  background: transparent;
+  border: none;
+  color: var(--color-gray-400);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  padding: 5px 12px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.btn-view-toggle.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--color-white);
+  font-weight: 700;
+}
+
+.body-canvas-stage {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  height: 500px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+}
+
+.body-svg-wrapper {
+  position: relative;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.body-svg {
+  height: 100%;
+  width: auto;
+  max-width: 300px;
+}
+
+.measurement-lines-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.measurement-anchor {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  transform: translate(-50%, -50%);
+}
+
+.anchor-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-neon);
+  box-shadow: 0 0 10px var(--accent-neon);
+  z-index: 2;
+}
+
+.anchor-line {
+  height: 1px;
+  background: linear-gradient(to right, var(--accent-neon), rgba(255, 255, 255, 0.4));
+  width: 50px;
+}
+
+.anchor-left {
+  flex-direction: row-reverse;
+}
+
+.anchor-left .anchor-line {
+  background: linear-gradient(to left, var(--accent-neon), rgba(255, 255, 255, 0.4));
+}
+
+.anchor-callout {
+  background: rgba(14, 16, 20, 0.95);
+  border: 1px solid var(--accent-neon);
+  border-radius: 2px;
+  padding: 4px 8px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+
+.callout-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: var(--accent-neon);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.callout-input-box {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.measurement-input {
+  width: 44px;
+  background: transparent;
+  border: none;
+  color: var(--color-white);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  padding: 0;
+}
+
+.measurement-input:focus {
+  outline: none;
+  color: var(--accent-neon);
+}
+
+.callout-unit {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--color-gray-400);
+}
+
+/* Panel Lateral de Medidas */
+.measurements-history-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.history-panel-card, .history-records-card {
+  background: #0d0f14;
+  border: 1px solid var(--border-editorial);
+  border-radius: 2px;
+  padding: 1.5rem;
+}
+
+.panel-card-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  color: var(--color-white);
+  margin-bottom: 6px;
+}
+
+.panel-card-desc {
+  font-size: 12px;
+  color: var(--color-gray-400);
+  margin-bottom: 1.2rem;
+  line-height: 1.4;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.history-item {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-editorial);
+  border-radius: 2px;
+  padding: 0.8rem;
+}
+
+.history-item-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.history-date {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent-neon);
+  font-weight: 700;
+}
+
+.history-note {
+  font-size: 11px;
+  color: var(--color-gray-400);
+  font-style: italic;
+}
+
+.history-chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.history-chips-grid span {
+  background: #14171d;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  color: var(--color-gray-100);
+}
+
+/* Feed de Publicaciones */
+.posts-feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.workout-post-card {
+  background: #0d0f14;
+  border: 1px solid var(--border-editorial);
+  border-radius: 2px;
+  padding: 2rem;
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-editorial);
+  padding-bottom: 1.2rem;
+}
+
+.post-header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.post-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 2px;
+  background: var(--accent-neon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 800;
+  color: #000000;
+}
+
+.post-routine-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--color-white);
+  margin-bottom: 3px;
+}
+
+.post-timestamp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-gray-400);
+}
+
+.post-badge-finished {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid var(--color-success);
+  color: var(--color-success);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 2px;
+}
+
+.post-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+
+.post-metric-item {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-editorial);
+  border-radius: 2px;
+  padding: 1rem;
+  text-align: center;
+}
+
+.post-metric-lbl {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--color-gray-400);
+  letter-spacing: 0.1em;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.post-metric-val {
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--color-white);
+}
+
+.post-anatomy-section {
+  background: #08090c;
+  border: 1px solid var(--border-editorial);
+  border-radius: 2px;
+  padding: 1.5rem;
+  margin-bottom: 1.8rem;
+}
+
+.anatomy-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.post-heatmap-display {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.heatmap-svg-holder {
+  width: 150px;
+  height: 240px;
+}
+
+.heatmap-info-side {
+  flex: 1;
+}
+
+.muscle-tag-active {
+  background: rgba(255, 85, 0, 0.2);
+  border: 1px solid var(--accent-neon);
+  color: var(--color-white);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-weight: 700;
+}
+
+.post-exercises-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.breakdown-exercise-row {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-editorial);
+  border-radius: 2px;
+  padding: 0.8rem 1.2rem;
+}
+
+.breakdown-ex-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.breakdown-ex-index {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-neon);
+  font-weight: 700;
+}
+
+.breakdown-ex-name {
+  font-size: 13px;
+  color: var(--color-white);
+  flex: 1;
+}
+
+.breakdown-ex-sets-pill {
+  background: #14171d;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-success);
+  padding: 2px 6px;
+  border-radius: 2px;
+}

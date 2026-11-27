@@ -1,0 +1,564 @@
+/* ========================================================
+   GYM-RUTINE • NIVEL 3: REGISTRO DE SERIES Y AVANCE CONTINUO
+   Estilo minimalista contemporáneo monocromático
+   ======================================================== */
+
+.set-logger-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease-spring);
+}
+
+.set-logger-modal.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.set-logger-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(5, 5, 5, 0.82);
+  backdrop-filter: blur(16px);
+}
+
+.set-logger-card {
+  position: relative;
+  z-index: 10;
+  width: 90%;
+  max-width: 640px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #0a0a0a;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.95);
+  border-radius: 2px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  transform: translateY(15px);
+  transition: transform 0.25s var(--ease-spring);
+}
+
+.set-logger-modal.active .set-logger-card {
+  transform: translateY(0);
+}
+
+/* Header del Registro */
+.logger-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 1.2rem;
+}
+
+.logger-top-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.logger-order-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--color-gray-400);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.logger-superserie-badge {
+  background: rgba(255, 85, 0, 0.08);
+  border: 1px solid rgba(255, 85, 0, 0.35);
+  color: #FF5500;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 2px 6px;
+  border-radius: 2px;
+}
+
+.logger-exercise-name {
+  font-family: var(--font-editorial);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-white);
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+
+.logger-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.logger-badge {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  padding: 3px 8px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-gray-400);
+}
+
+.logger-badge-rest {
+  color: var(--color-white);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.btn-demo-video {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #FAFAFA;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-demo-video:hover {
+  background: #FAFAFA;
+  color: #050505;
+  border-color: #FAFAFA;
+}
+
+.logger-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-gray-400);
+  font-size: 24px;
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.15s ease;
+}
+
+.logger-close-btn:hover {
+  color: var(--color-white);
+}
+
+/* Fila de Imagen / Historial */
+.logger-media-row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 1.2rem;
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  padding: 10px;
+  align-items: center;
+}
+
+.logger-thumb-box {
+  width: 80px;
+  height: 60px;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: #000;
+}
+
+.logger-thumb-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.logger-history-note {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hist-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--color-gray-400);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.hist-text {
+  font-size: 12px;
+  color: var(--color-gray-100);
+  line-height: 1.4;
+}
+
+/* ========================================================
+   TABLA DE SERIES EDITORIAL ULTRA LIMPIA (SIN CAJAS GRISES)
+   Líneas ultrafinas border-b border-white/[0.06]
+   ======================================================== */
+.logger-table-wrapper {
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.logger-table-header {
+  display: grid;
+  grid-template-columns: 50px 85px 1fr 65px 1fr 50px;
+  padding: 8px 12px;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.logger-set-row {
+  display: grid;
+  grid-template-columns: 50px 85px 1fr 65px 1fr 50px;
+  padding: 10px 12px;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  text-align: center;
+  transition: background 0.15s ease;
+}
+
+.logger-set-row:last-child {
+  border-bottom: none;
+}
+
+.logger-set-row.row-completed {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.col-set-num {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-gray-400);
+  font-size: 12px;
+}
+
+.col-set-prev {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* Inputs de Peso y Reps transparentes con línea inferior */
+.col-set-input {
+  width: 75%;
+  margin: 0 auto;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 0;
+  color: var(--color-white);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  padding: 4px 0;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.col-set-input:focus {
+  outline: none;
+  border-bottom-color: #FAFAFA;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.btn-unit-editorial {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-gray-100);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 6px;
+  border-radius: 2px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.15s ease;
+}
+
+.btn-unit-editorial:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Checkmark Minimalista */
+.btn-check-editorial {
+  width: 26px;
+  height: 26px;
+  margin: 0 auto;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+  color: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+
+.btn-check-editorial.checked {
+  background: #FAFAFA;
+  border-color: #FAFAFA;
+  color: #050505;
+}
+
+.btn-check-editorial:hover:not(.checked) {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: var(--color-gray-400);
+}
+
+/* Estilos de Superseries en la Tabla */
+.superserie-logger-subheading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.subheading-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.subheading-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #FF5500;
+  background: rgba(255, 85, 0, 0.1);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.subheading-name {
+  font-family: var(--font-editorial);
+  font-size: 12px;
+  font-weight: 600;
+  color: #FAFAFA;
+}
+
+.btn-sub-video {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--color-gray-400);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-sub-video:hover {
+  color: #FAFAFA;
+  border-color: #FAFAFA;
+}
+
+/* Botones de añadir/eliminar series */
+.logger-series-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-logger-sec {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--color-gray-100);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 6px 14px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-logger-sec:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.btn-logger-del {
+  color: var(--color-gray-400);
+}
+
+.btn-logger-del:hover {
+  color: #EF4444;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+/* Notas del ejercicio */
+.logger-notes-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.logger-notes-field label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-gray-400);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.logger-notes-field input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  color: var(--color-white);
+  font-size: 13px;
+  padding: 6px 0;
+}
+
+.logger-notes-field input:focus {
+  outline: none;
+  border-bottom-color: #FAFAFA;
+}
+
+/* ========================================================
+   DOCK DE DESCANSO ULTRA MINIMALISTA (SIN CAJAS PESADAS)
+   Controles: -15s · Pausar/Reanudar · +15s · Omitir
+   ======================================================== */
+.logger-rest-dock {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  animation: restDockFade 0.25s ease;
+}
+
+@keyframes restDockFade {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rest-dock-left {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.rest-dock-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--color-gray-400);
+  font-weight: 600;
+}
+
+.rest-dock-time {
+  color: #FAFAFA;
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.rest-dock-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-rest-ctl {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-gray-100);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 5px 10px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-rest-ctl:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.btn-rest-omit {
+  color: var(--color-gray-400);
+  border-color: transparent;
+}
+
+.btn-rest-omit:hover {
+  color: #EF4444;
+  background: transparent;
+}
+
+/* Botón Principal: Guardar y Siguiente (Blanco Puro) */
+.btn-save-and-next {
+  width: 100%;
+  background: #FAFAFA;
+  color: #050505;
+  border: none;
+  font-family: var(--font-editorial);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 12px;
+  border-radius: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-save-and-next:hover {
+  background: #E4E4E7;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+  .set-logger-card {
+    padding: 1.2rem;
+  }
+  .logger-table-header, .logger-set-row {
+    grid-template-columns: 40px 65px 1fr 45px 1fr 40px;
+    padding: 5px;
+  }
+}

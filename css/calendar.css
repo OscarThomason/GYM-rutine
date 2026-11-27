@@ -1,0 +1,206 @@
+/* Estilos del Calendario de Entrenamientos y Progreso */
+
+.calendar-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 2.2rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 1.5rem;
+}
+
+.calendar-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.calendar-month-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #ffffff;
+  min-width: 220px;
+}
+
+.calendar-nav-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-cal-nav {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-cal-nav:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: var(--accent-bright);
+}
+
+.calendar-month-stats {
+  display: flex;
+  gap: 1.2rem;
+}
+
+.cal-stat-pill {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 0.6rem 1rem;
+  text-align: center;
+}
+
+.stat-desc {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  display: block;
+  font-family: var(--font-mono);
+}
+
+/* Cuadrícula de Días */
+.calendar-grid-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.calendar-weekdays-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--color-text-muted);
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.calendar-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.calendar-day-cell {
+  position: relative;
+  height: 90px;
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all var(--transition-fast);
+}
+
+.calendar-day-cell:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.cell-other-month {
+  opacity: 0.25;
+}
+
+.cell-today {
+  border-color: var(--accent-bright);
+}
+
+.cell-today .day-number {
+  color: var(--accent-bright);
+  font-weight: 800;
+}
+
+.day-number {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-dim);
+}
+
+/* Días con Rutina Realizada */
+.calendar-day-cell.has-workout {
+  background: linear-gradient(135deg, rgba(166, 75, 35, 0.2) 0%, rgba(20, 24, 32, 0.9) 100%);
+  border-color: rgba(255, 107, 53, 0.6);
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(255, 107, 53, 0.15);
+}
+
+.calendar-day-cell.has-workout:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 107, 53, 0.3);
+  border-color: var(--accent-bright);
+}
+
+.workout-indicator-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--accent-primary);
+  border-radius: 6px;
+  padding: 2px 6px;
+  width: fit-content;
+}
+
+.indicator-flame {
+  font-size: 11px;
+}
+
+.workout-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+/* Tooltip al pasar el cursor */
+.workout-names-tooltip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(14, 17, 23, 0.95);
+  border: 1px solid var(--accent-bright);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: #ffffff;
+  white-space: nowrap;
+  z-index: 100;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.calendar-day-cell.has-workout:hover .workout-names-tooltip {
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .calendar-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .calendar-day-cell {
+    height: 60px;
+    padding: 4px;
+  }
+}

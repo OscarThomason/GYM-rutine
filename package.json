@@ -1,0 +1,20 @@
+{
+  "name": "gym-rutine",
+  "version": "1.0.0",
+  "description": "Sistema de entrenamiento GYM-RUTINE con catálogo de 872 ejercicios, galería collage zoomable, bitácora de series, descansos activos y mapa anatómico de medidas y calor muscular.",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "gym",
+    "fitness",
+    "workout",
+    "exercises",
+    "bodybuilding"
+  ],
+  "author": "GYM-RUTINE Team",
+  "license": "MIT"
+}
