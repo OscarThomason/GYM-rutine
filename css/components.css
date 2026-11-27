@@ -511,7 +511,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(0.6);
+  filter: grayscale(100%) contrast(1.25) brightness(0.9);
+  transition: transform 0.3s ease;
 }
 
 .superserie-info-overlay {
@@ -740,7 +741,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(0.8);
+  filter: grayscale(100%) contrast(1.25) brightness(0.9);
+  transition: transform 0.3s ease;
 }
 
 .card-muscle-pill {
@@ -884,34 +886,64 @@
   color: #050505;
 }
 
-.catalog-mosaic-grid {
-  flex: 1;
-  overflow-y: auto;
-  padding: 1.5rem 2rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: var(--grid-gap);
+.catalog-equipment-filters-row {
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 6px;
 }
 
-.catalog-tile {
-  position: relative;
-  height: 180px;
-  background: #0a0a0a;
-  border: 1px solid var(--border-subtle);
+.filter-row-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--color-gray-400);
+  margin-right: 4px;
+}
+
+.btn-filter-tag-micro {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--color-gray-400);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  padding: 3px 8px;
   border-radius: 2px;
-  overflow: hidden;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 10px;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  letter-spacing: 0.03em;
+  transition: all 0.15s ease;
 }
 
-.catalog-tile:hover {
-  transform: scale(1.02);
+.btn-filter-tag-micro:hover {
+  color: var(--color-white);
   border-color: rgba(255, 255, 255, 0.25);
-  z-index: 5;
+}
+
+.btn-filter-tag-micro.active {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #050505;
+  font-weight: 700;
+}
+
+.link-technical-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: #FFFFFF;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+  padding-bottom: 2px;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.link-technical-guide:hover {
+  border-bottom-color: #FFFFFF;
+  color: #FAFAFA;
+  transform: translateX(2px);
 }
 
 .catalog-tile img {
@@ -921,13 +953,13 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(0.75);
-  transition: transform 0.4s ease;
+  filter: grayscale(100%) contrast(1.25) brightness(0.9);
+  transition: transform 0.4s ease, filter 0.3s ease;
 }
 
 .catalog-tile:hover img {
   transform: scale(1.04);
-  filter: brightness(0.9);
+  filter: grayscale(100%) contrast(1.3) brightness(1.02);
 }
 
 .catalog-tile-gradient {

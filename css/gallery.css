@@ -91,14 +91,14 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  filter: contrast(1.1) brightness(0.75);
+  filter: grayscale(100%) contrast(1.25) brightness(0.9);
   transition: transform 0.5s var(--ease-editorial), filter 0.3s ease;
   z-index: 1;
 }
 
 .collage-tile:hover .tile-bg-image {
   transform: scale(1.04);
-  filter: contrast(1.15) brightness(0.9);
+  filter: grayscale(100%) contrast(1.3) brightness(1.05);
 }
 
 /* Degradado Oscuro Profundo (Superior e Inferior para Máxima Legibilidad) */
@@ -345,7 +345,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s var(--ease-spring);
+  filter: grayscale(100%) contrast(1.25) brightness(0.9);
+  transition: transform 0.4s var(--ease-spring), filter 0.3s ease;
 }
 
 .collage-tile:hover .tile-dual-half-img {

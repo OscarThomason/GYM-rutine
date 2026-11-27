@@ -296,7 +296,7 @@
       <div class="modal-header">
         <div>
           <h2 class="modal-title">Catálogo</h2>
-          <span class="modal-subtitle">872 ejercicios de Exercemus</span>
+          <span class="modal-subtitle">1,066 ejercicios de SmartWorkout</span>
         </div>
         <button class="modal-close" id="btnCloseCatalog">&times;</button>
       </div>
@@ -306,16 +306,30 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" id="catalogSearchInput" placeholder="Buscar por ejercicio o músculo..." />
+          <input type="text" id="catalogSearchInput" placeholder="Buscar por ejercicio, músculo o técnica (ej. press inclinado, remo, sentadilla)..." />
         </div>
-        <div class="catalog-filters-row" id="catalogFiltersRow">
-          <button type="button" class="btn-filter-tag active" data-group="all">Todos</button>
-          <button type="button" class="btn-filter-tag" data-group="chest">Pecho</button>
-          <button type="button" class="btn-filter-tag" data-group="back">Espalda</button>
-          <button type="button" class="btn-filter-tag" data-group="legs">Piernas</button>
-          <button type="button" class="btn-filter-tag" data-group="shoulders">Hombros</button>
-          <button type="button" class="btn-filter-tag" data-group="arms">Brazos</button>
-          <button type="button" class="btn-filter-tag" data-group="core">Core</button>
+        <!-- Filtros Rápidos por Grupo Muscular en Español -->
+        <div class="catalog-filters-row" id="catalogMuscleFiltersRow">
+          <button type="button" class="btn-filter-tag active" data-muscle="all">Todos</button>
+          <button type="button" class="btn-filter-tag" data-muscle="Pecho">Pecho</button>
+          <button type="button" class="btn-filter-tag" data-muscle="Espalda">Espalda</button>
+          <button type="button" class="btn-filter-tag" data-muscle="Hombros">Hombros</button>
+          <button type="button" class="btn-filter-tag" data-muscle="Piernas">Piernas</button>
+          <button type="button" class="btn-filter-tag" data-muscle="Glúteos">Glúteos</button>
+          <button type="button" class="btn-filter-tag" data-muscle="Bíceps">Bíceps</button>
+          <button type="button" class="btn-filter-tag" data-muscle="Tríceps">Tríceps</button>
+          <button type="button" class="btn-filter-tag" data-muscle="Antebrazos">Antebrazos</button>
+          <button type="button" class="btn-filter-tag" data-muscle="Abdominales">Abdominales</button>
+        </div>
+        <!-- Filtros Rápidos por Equipamiento -->
+        <div class="catalog-filters-row catalog-equipment-filters-row" id="catalogEquipmentFiltersRow">
+          <span class="filter-row-label">EQUIPAMIENTO:</span>
+          <button type="button" class="btn-filter-tag-micro active" data-equipment="all">Todos</button>
+          <button type="button" class="btn-filter-tag-micro" data-equipment="Barra">Barra</button>
+          <button type="button" class="btn-filter-tag-micro" data-equipment="Mancuernas">Mancuernas</button>
+          <button type="button" class="btn-filter-tag-micro" data-equipment="Polea">Polea</button>
+          <button type="button" class="btn-filter-tag-micro" data-equipment="Máquina">Máquina</button>
+          <button type="button" class="btn-filter-tag-micro" data-equipment="Peso corporal">Peso corporal</button>
         </div>
       </div>
       <div class="catalog-mosaic-grid" id="catalogResultsContainer">
@@ -324,31 +338,39 @@
     </div>
   </div>
 
-  <!-- Modal Detalle de Ejercicio del Catálogo (Video + Explicación de Exercemus) -->
+  <!-- Modal Detalle de Ejercicio del Catálogo (Técnica e Imagen Real con Enlace Oficial) -->
   <div class="modal-overlay" id="exerciseDetailModal">
     <div class="modal-window modal-dark-editorial" style="max-width: 680px;">
       <div class="modal-header">
         <div>
-          <span class="modal-subtitle" id="detailExMuscleGroup">Pecho</span>
+          <span class="modal-subtitle" id="detailExMuscleGroup">Pecho • Mancuernas</span>
           <h2 class="modal-title" id="detailExName">Nombre del Ejercicio</h2>
+          <span class="detail-english-name" id="detailExEnglishName" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-gray-400);"></span>
         </div>
         <button class="modal-close" id="btnCloseExerciseDetail">&times;</button>
       </div>
       <div class="modal-body-scrollable">
         <div class="detail-video-container" id="detailVideoContainer">
-          <!-- Video embed o imagen ampliada -->
+          <!-- Imagen ampliada con filtro editorial y fallback a SVG -->
         </div>
         <div class="detail-section">
           <h4 class="detail-section-title">Músculos Involucrados</h4>
           <div class="detail-tags-row" id="detailMusclesRow"></div>
         </div>
         <div class="detail-section">
-          <h4 class="detail-section-title">Instrucciones de Ejecución</h4>
-          <ol class="detail-instructions-list" id="detailInstructionsList"></ol>
+          <h4 class="detail-section-title">Equipamiento y Categoría</h4>
+          <div class="detail-tags-row" id="detailEquipmentRow"></div>
         </div>
-        <div class="detail-section" id="detailTipsSection" style="display: none;">
-          <h4 class="detail-section-title">Consejos Técnicos</h4>
-          <ul class="detail-tips-list" id="detailTipsList"></ul>
+        <div class="detail-section">
+          <h4 class="detail-section-title">Guía Técnica</h4>
+          <p class="detail-description-text" id="detailDescriptionText" style="font-size: 13px; line-height: 1.6; color: var(--color-gray-300);">
+            Consulta la postura anatómica, variantes y biomecánica completa directamente en SmartWorkout.
+          </p>
+          <div style="margin-top: 10px;">
+            <a href="#" target="_blank" rel="noopener noreferrer" class="link-technical-guide" id="linkTechnicalGuide">
+              Ver guía técnica completa ↗
+            </a>
+          </div>
         </div>
         <div class="detail-action-bar">
           <button type="button" class="btn-action-primary" id="btnAddToCurrentRoutine">

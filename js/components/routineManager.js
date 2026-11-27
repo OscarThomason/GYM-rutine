@@ -15,7 +15,8 @@ export class RoutineManager {
     this.selectedBlocks = []; // Bloques de ejercicios (simples o superseries)
     this.isCatalogOpen = false;
     this.superserieTargetIndex = null; // Índice del bloque al que se le vinculará un segundo ejercicio
-    this.catalogFilter = 'all';
+    this.catalogMuscleFilter = 'all';
+    this.catalogEquipmentFilter = 'all';
     this.catalogQuery = '';
   }
 
@@ -112,12 +113,12 @@ export class RoutineManager {
           </div>
         </div>
 
-        <!-- Explorador de Catálogo Integrado In-Situ (Despliegue directo) -->
+        <!-- Explorador de Catálogo Integrado In-Situ (SmartWorkout 1,066 ejercicios) -->
         <div class="inline-catalog-drawer" id="inlineCatalogDrawer" style="display: none;">
           <div class="drawer-header-row">
             <div>
-              <h3 class="drawer-title" id="drawerCatalogTitle">Explorador de Catálogo</h3>
-              <p class="drawer-sub" id="drawerCatalogSubtitle">Haz clic en cualquier ejercicio de Exercemus para incorporarlo al programa.</p>
+              <h3 class="drawer-title" id="drawerCatalogTitle">Catálogo de Ejercicios SmartWorkout</h3>
+              <p class="drawer-sub" id="drawerCatalogSubtitle">Haz clic en cualquier ejercicio para incorporarlo al programa.</p>
             </div>
             <button type="button" class="btn-drawer-close" id="btnCloseInlineCatalog">✕ Cerrar</button>
           </div>
@@ -125,16 +126,30 @@ export class RoutineManager {
           <div class="drawer-controls-row">
             <div class="drawer-search-box">
               <input type="text" class="clean-underline-input" id="inlineCatalogSearchInput" 
-                     placeholder="Buscar ejercicio o músculo (ej. sentadilla, press, dominadas)..." />
+                     placeholder="Buscar ejercicio, músculo o técnica (ej. sentadilla, press, dominadas)..." />
             </div>
-            <div class="drawer-filters-pills" id="inlineCatalogFilters">
-              <button type="button" class="btn-filter-pill active" data-group="all">Todos</button>
-              <button type="button" class="btn-filter-pill" data-group="chest">Pecho</button>
-              <button type="button" class="btn-filter-pill" data-group="back">Espalda</button>
-              <button type="button" class="btn-filter-pill" data-group="legs">Piernas</button>
-              <button type="button" class="btn-filter-pill" data-group="shoulders">Hombros</button>
-              <button type="button" class="btn-filter-pill" data-group="arms">Brazos</button>
-              <button type="button" class="btn-filter-pill" data-group="core">Core</button>
+            <!-- Filtros por Grupo Muscular en Español -->
+            <div class="drawer-filters-pills" id="inlineCatalogMuscleFilters">
+              <button type="button" class="btn-filter-pill active" data-muscle="all">Todos</button>
+              <button type="button" class="btn-filter-pill" data-muscle="Pecho">Pecho</button>
+              <button type="button" class="btn-filter-pill" data-muscle="Espalda">Espalda</button>
+              <button type="button" class="btn-filter-pill" data-muscle="Hombros">Hombros</button>
+              <button type="button" class="btn-filter-pill" data-muscle="Piernas">Piernas</button>
+              <button type="button" class="btn-filter-pill" data-muscle="Glúteos">Glúteos</button>
+              <button type="button" class="btn-filter-pill" data-muscle="Bíceps">Bíceps</button>
+              <button type="button" class="btn-filter-pill" data-muscle="Tríceps">Tríceps</button>
+              <button type="button" class="btn-filter-pill" data-muscle="Antebrazos">Antebrazos</button>
+              <button type="button" class="btn-filter-pill" data-muscle="Abdominales">Abdominales</button>
+            </div>
+            <!-- Filtros por Equipamiento -->
+            <div class="drawer-filters-pills" id="inlineCatalogEquipmentFilters" style="border-top: 1px solid rgba(255,255,255,0.06); padding-top: 6px;">
+              <span class="filter-row-label">EQUIPO:</span>
+              <button type="button" class="btn-filter-tag-micro active" data-equipment="all">Todos</button>
+              <button type="button" class="btn-filter-tag-micro" data-equipment="Barra">Barra</button>
+              <button type="button" class="btn-filter-tag-micro" data-equipment="Mancuernas">Mancuernas</button>
+              <button type="button" class="btn-filter-tag-micro" data-equipment="Polea">Polea</button>
+              <button type="button" class="btn-filter-tag-micro" data-equipment="Máquina">Máquina</button>
+              <button type="button" class="btn-filter-tag-micro" data-equipment="Peso corporal">Peso corporal</button>
             </div>
           </div>
 
@@ -214,21 +229,21 @@ export class RoutineManager {
 
             <!-- Mitad Ejercicio A -->
             <div class="superserie-half half-a">
-              <img src="${ExerciseFigure.getDataUri(exA)}" alt="${exA.name}" class="superserie-img" />
+              <img src="${exA.image || ExerciseFigure.getDataUri(exA)}" alt="${exA.name}" class="superserie-img" onerror="this.onerror=null; this.src='${ExerciseFigure.getDataUri(exA)}';" />
               <div class="superserie-info-overlay">
                 <span class="sub-letter-badge">${order}A</span>
                 <h4 class="sub-exercise-name">${exA.name}</h4>
-                <span class="sub-muscle-tag">${translateMuscle(exA.muscleGroup || exA.primaryMuscles?.[0])}</span>
+                <span class="sub-muscle-tag">${exA.muscleGroup || (exA.muscles && exA.muscles[0]) || 'General'}</span>
               </div>
             </div>
 
             <!-- Mitad Ejercicio B -->
             <div class="superserie-half half-b">
-              <img src="${ExerciseFigure.getDataUri(exB)}" alt="${exB.name}" class="superserie-img" />
+              <img src="${exB.image || ExerciseFigure.getDataUri(exB)}" alt="${exB.name}" class="superserie-img" onerror="this.onerror=null; this.src='${ExerciseFigure.getDataUri(exB)}';" />
               <div class="superserie-info-overlay">
                 <span class="sub-letter-badge">${order}B</span>
                 <h4 class="sub-exercise-name">${exB.name}</h4>
-                <span class="sub-muscle-tag">${translateMuscle(exB.muscleGroup || exB.primaryMuscles?.[0])}</span>
+                <span class="sub-muscle-tag">${exB.muscleGroup || (exB.muscles && exB.muscles[0]) || 'General'}</span>
               </div>
             </div>
 
@@ -252,11 +267,13 @@ export class RoutineManager {
         const setsCount = (ex.sets || []).length;
         const targetReps = ex.targetReps || ex.sets?.[0]?.reps || 10;
         const restSec = ex.restTime || 60;
-        const muscle = translateMuscle(ex.muscleGroup || ex.primaryMuscles?.[0]);
+        const muscle = ex.muscleGroup || (ex.muscles && ex.muscles[0]) || 'General';
+        const fallbackSvg = ExerciseFigure.getDataUri(ex);
+        const imgSrc = ex.image || fallbackSvg;
 
         tilesHtml += `
           <div class="builder-tile builder-tile-single" data-block-index="${index}">
-            <img src="${ExerciseFigure.getDataUri(ex)}" alt="${ex.name}" class="tile-single-bg" />
+            <img src="${imgSrc}" alt="${ex.name}" class="tile-single-bg" onerror="this.onerror=null; this.src='${fallbackSvg}';" />
             <div class="tile-single-gradient"></div>
 
             <div class="tile-top-header">
@@ -455,39 +472,40 @@ export class RoutineManager {
     if (!container) return;
 
     const q = this.catalogQuery || "";
-    const filter = this.catalogFilter || "all";
-    const results = searchExercises(q, filter).slice(0, 48);
+    const muscle = this.catalogMuscleFilter || "all";
+    const equipment = this.catalogEquipmentFilter || "all";
+    const results = searchExercises(q, muscle, equipment).slice(0, 60);
 
     if (results.length === 0) {
       container.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; color: var(--color-gray-400); padding: 3rem 1rem;">
           <p style="font-family: var(--font-mono); font-size: 12px; color: var(--color-white); margin-bottom: 6px;">No se encontraron resultados</p>
-          <p style="font-size: 11px;">Intenta con otro término o grupo muscular.</p>
+          <p style="font-size: 11px;">Intenta con otro término, grupo muscular o equipamiento.</p>
         </div>
       `;
       return;
     }
 
     container.innerHTML = results.map(ex => {
-      const nameEs = ex.name_es || translateExerciseName(ex.name);
-      const muscle = translateMuscle(ex.muscle_group || ex.primary_muscles?.[0]);
-      const img = ExerciseFigure.getDataUri(ex);
-      const videoInfo = getExerciseVideoInfo(ex);
+      const nameEs = ex.name || ex.name_es || 'Ejercicio';
+      const muscle = (ex.muscles && ex.muscles.length > 0) ? ex.muscles.join(' • ') : (ex.muscleGroup || 'General');
+      const fallbackSvg = ExerciseFigure.getDataUri(ex);
+      const imgSrc = ex.image || fallbackSvg;
 
       return `
         <div class="drawer-catalog-card" data-exercise-id="${ex.id}">
           <div class="catalog-card-thumb">
-            <img src="${img}" alt="${nameEs}" loading="lazy" />
+            <img src="${imgSrc}" alt="${nameEs}" loading="lazy" onerror="this.onerror=null; this.src='${fallbackSvg}';" />
             <span class="card-muscle-pill">${muscle}</span>
           </div>
           <div class="catalog-card-body">
             <h5 class="card-exercise-name">${nameEs}</h5>
-            <span class="card-original-name">${ex.name}</span>
+            <span class="card-original-name">${ex.equipment || 'General'}${ex.englishName ? ` • ${ex.englishName}` : ''}</span>
           </div>
           <div class="catalog-card-actions">
-            <button type="button" class="btn-preview-video" data-video-url="${videoInfo.directWatchUrl}" title="Ver demostración técnica">
-              ▶ Video
-            </button>
+            <a href="${ex.detailUrl || '#'}" target="_blank" rel="noopener noreferrer" class="btn-preview-video" title="Ver técnica en SmartWorkout">
+              ↗ Guía
+            </a>
             <button type="button" class="btn-select-exercise-action" data-action="add-to-routine">
               ${this.superserieTargetIndex !== null ? '+ Vincular' : '+ Añadir'}
             </button>
@@ -511,17 +529,6 @@ export class RoutineManager {
         });
       }
 
-      // Clic en ver video
-      const btnVid = card.querySelector(".btn-preview-video");
-      if (btnVid && ex) {
-        btnVid.addEventListener("click", (e) => {
-          e.stopPropagation();
-          soundManager.play("open");
-          const videoInfo = getExerciseVideoInfo(ex);
-          window.open(videoInfo.directWatchUrl, '_blank', 'noopener,noreferrer');
-        });
-      }
-
       // Clic en toda la tarjeta también añade
       card.addEventListener("click", () => {
         if (ex) {
@@ -533,15 +540,20 @@ export class RoutineManager {
   }
 
   handleExerciseSelectedFromCatalog(exercise) {
+    const fallbackSvg = ExerciseFigure.getDataUri(exercise);
     const formattedEx = {
       id: exercise.id,
-      name: exercise.name_es || translateExerciseName(exercise.name),
-      originalName: exercise.name,
-      primaryMuscles: exercise.primary_muscles || ["chest"],
-      muscleGroup: exercise.muscle_group || "chest",
-      image: ExerciseFigure.getDataUri(exercise),
-      video: exercise.video || "",
-      video_id: exercise.video_id || null,
+      name: exercise.name || exercise.name_es,
+      englishName: exercise.englishName || "",
+      originalName: exercise.englishName || exercise.name,
+      primaryMuscles: exercise.muscles || [exercise.muscleGroup || "Pecho"],
+      muscleGroup: exercise.muscleGroup || "Pecho",
+      category: exercise.category || "Fuerza • Empuje",
+      equipment: exercise.equipment || "Mancuernas",
+      image: exercise.image || fallbackSvg,
+      detailUrl: exercise.detailUrl || "",
+      video: "",
+      video_id: null,
       targetSets: 3,
       targetReps: 10,
       restTime: exercise.default_rest || 60,
@@ -659,15 +671,29 @@ export class RoutineManager {
       });
     }
 
-    // Filtros de músculo del catálogo
-    const filtersContainer = document.getElementById("inlineCatalogFilters");
-    if (filtersContainer) {
-      filtersContainer.querySelectorAll(".btn-filter-pill").forEach(btn => {
+    // Filtros de músculo del catálogo inline
+    const muscleFilters = document.getElementById("inlineCatalogMuscleFilters");
+    if (muscleFilters) {
+      muscleFilters.querySelectorAll(".btn-filter-pill").forEach(btn => {
         btn.addEventListener("click", (e) => {
           soundManager.play("tap");
-          filtersContainer.querySelectorAll(".btn-filter-pill").forEach(b => b.classList.remove("active"));
+          muscleFilters.querySelectorAll(".btn-filter-pill").forEach(b => b.classList.remove("active"));
           e.currentTarget.classList.add("active");
-          this.catalogFilter = e.currentTarget.dataset.group || 'all';
+          this.catalogMuscleFilter = e.currentTarget.dataset.muscle || 'all';
+          this.renderInlineCatalogResults();
+        });
+      });
+    }
+
+    // Filtros de equipamiento del catálogo inline
+    const equipFilters = document.getElementById("inlineCatalogEquipmentFilters");
+    if (equipFilters) {
+      equipFilters.querySelectorAll(".btn-filter-tag-micro").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          soundManager.play("tap");
+          equipFilters.querySelectorAll(".btn-filter-tag-micro").forEach(b => b.classList.remove("active"));
+          e.currentTarget.classList.add("active");
+          this.catalogEquipmentFilter = e.currentTarget.dataset.equipment || 'all';
           this.renderInlineCatalogResults();
         });
       });

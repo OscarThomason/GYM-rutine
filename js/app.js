@@ -893,7 +893,11 @@ class AppEditorialController {
       if (muscleBadge) muscleBadge.textContent = `${mA} + ${mB}`;
       if (targetBadge) targetBadge.textContent = `${exercise.exerciseA?.sets?.length || 3} rondas`;
       if (restBadge) restBadge.textContent = `${exercise.restTime || 90}s desc final`;
-      if (imgEl) imgEl.src = ExerciseFigure.getDataUri(exercise.exerciseA || exercise);
+      const fallbackSvgA = ExerciseFigure.getDataUri(exercise.exerciseA || exercise);
+      if (imgEl) {
+        imgEl.src = exercise.exerciseA?.image || fallbackSvgA;
+        imgEl.onerror = () => { imgEl.src = fallbackSvgA; };
+      }
 
       if (histText) {
         histText.textContent = exercise.notes
@@ -903,7 +907,11 @@ class AppEditorialController {
 
       if (btnVideo) {
         btnVideo.onclick = () => {
-          this.openVideoPlayer(exercise.exerciseA, `${nameA} & ${nameB}`);
+          if (exercise.exerciseA?.detailUrl) {
+            window.open(exercise.exerciseA.detailUrl, '_blank', 'noopener,noreferrer');
+          } else {
+            this.openVideoPlayer(exercise.exerciseA, `${nameA} & ${nameB}`);
+          }
         };
       }
     } else {
@@ -915,7 +923,11 @@ class AppEditorialController {
       if (muscleBadge) muscleBadge.textContent = ((exercise.primaryMuscles && exercise.primaryMuscles[0]) || exercise.muscleGroup || 'General');
       if (targetBadge) targetBadge.textContent = exercise.targetSetsReps || `${(exercise.sets || []).length} series × 10 reps`;
       if (restBadge) restBadge.textContent = `${exercise.restTime || 60}s desc`;
-      if (imgEl) imgEl.src = ExerciseFigure.getDataUri(exercise);
+      const fallbackSvg = ExerciseFigure.getDataUri(exercise);
+      if (imgEl) {
+        imgEl.src = exercise.image || fallbackSvg;
+        imgEl.onerror = () => { imgEl.src = fallbackSvg; };
+      }
 
       if (histText) {
         histText.textContent = exercise.notes
@@ -925,7 +937,11 @@ class AppEditorialController {
 
       if (btnVideo) {
         btnVideo.onclick = () => {
-          this.openVideoPlayer(exercise, translatedName);
+          if (exercise.detailUrl) {
+            window.open(exercise.detailUrl, '_blank', 'noopener,noreferrer');
+          } else {
+            this.openVideoPlayer(exercise, translatedName);
+          }
         };
       }
     }
@@ -1527,13 +1543,29 @@ class AppEditorialController {
     });
 
     // Filtros de categoría muscular
-    if (filtersRow) {
-      filtersRow.querySelectorAll(".btn-filter-tag").forEach(btn => {
+    // Filtros por Grupo Muscular en Español
+    const muscleFiltersRow = document.getElementById("catalogMuscleFiltersRow");
+    if (muscleFiltersRow) {
+      muscleFiltersRow.querySelectorAll(".btn-filter-tag").forEach(btn => {
         btn.addEventListener("click", (e) => {
           soundManager.play("click");
-          filtersRow.querySelectorAll(".btn-filter-tag").forEach(b => b.classList.remove("active"));
+          muscleFiltersRow.querySelectorAll(".btn-filter-tag").forEach(b => b.classList.remove("active"));
           e.currentTarget.classList.add("active");
-          this.catalogSelectedFilter = e.currentTarget.dataset.group || 'all';
+          this.catalogSelectedMuscle = e.currentTarget.dataset.muscle || 'all';
+          this.renderCatalogResults();
+        });
+      });
+    }
+
+    // Filtros por Equipamiento
+    const equipmentFiltersRow = document.getElementById("catalogEquipmentFiltersRow");
+    if (equipmentFiltersRow) {
+      equipmentFiltersRow.querySelectorAll(".btn-filter-tag-micro").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          soundManager.play("click");
+          equipmentFiltersRow.querySelectorAll(".btn-filter-tag-micro").forEach(b => b.classList.remove("active"));
+          e.currentTarget.classList.add("active");
+          this.catalogSelectedEquipment = e.currentTarget.dataset.equipment || 'all';
           this.renderCatalogResults();
         });
       });
@@ -1608,8 +1640,9 @@ class AppEditorialController {
     if (!container) return;
 
     const query = searchInput?.value || "";
-    const filter = this.catalogSelectedFilter || "all";
-    const results = searchExercises(query, filter).slice(0, 48);
+    const muscle = this.catalogSelectedMuscle || "all";
+    const equipment = this.catalogSelectedEquipment || "all";
+    const results = searchExercises(query, muscle, equipment).slice(0, 60);
 
     if (results.length === 0) {
       container.innerHTML = `
@@ -1623,20 +1656,21 @@ class AppEditorialController {
 
     container.innerHTML = results.map((ex, idx) => {
       const orderStr = String(idx + 1).padStart(2, '0');
-      const muscle = (ex.primary_muscles_es && ex.primary_muscles_es[0]) || ex.muscle_group || 'General';
-      const img = ExerciseFigure.getDataUri(ex);
+      const muscle = (ex.muscles && ex.muscles.length > 0) ? ex.muscles.join(' • ') : (ex.muscleGroup || 'General');
+      const fallbackSvg = ExerciseFigure.getDataUri(ex);
+      const imgSrc = ex.image || fallbackSvg;
 
       return `
         <div class="catalog-tile" data-exercise-id="${ex.id}">
-          <img src="${img}" alt="${ex.name}" loading="lazy" />
+          <img src="${imgSrc}" alt="${ex.name}" loading="lazy" onerror="this.onerror=null; this.src='${fallbackSvg}';" />
           <div class="catalog-tile-gradient"></div>
           <div class="catalog-tile-header">
             <span class="catalog-tile-order">${orderStr}</span>
-            <span class="catalog-tile-muscle">${muscle}</span>
+            <span class="catalog-tile-muscle">${ex.equipment || 'General'}</span>
           </div>
           <div class="catalog-tile-footer">
             <h4 class="catalog-tile-name">${ex.name}</h4>
-            <span class="catalog-tile-action">Ver detalle →</span>
+            <span class="catalog-tile-action">${muscle} →</span>
           </div>
         </div>
       `;
@@ -1660,60 +1694,42 @@ class AppEditorialController {
     const detailModal = document.getElementById("exerciseDetailModal");
     const muscleEl = document.getElementById("detailExMuscleGroup");
     const nameEl = document.getElementById("detailExName");
+    const englishNameEl = document.getElementById("detailExEnglishName");
     const videoContainer = document.getElementById("detailVideoContainer");
     const musclesRow = document.getElementById("detailMusclesRow");
-    const instList = document.getElementById("detailInstructionsList");
-    const tipsSection = document.getElementById("detailTipsSection");
-    const tipsList = document.getElementById("detailTipsList");
+    const equipmentRow = document.getElementById("detailEquipmentRow");
+    const guideLink = document.getElementById("linkTechnicalGuide");
 
-    if (muscleEl) muscleEl.textContent = ((ex.primary_muscles_es && ex.primary_muscles_es[0]) || ex.muscle_group || 'General');
+    const musclesText = (ex.muscles && ex.muscles.length > 0) ? ex.muscles.join(' • ') : (ex.muscleGroup || 'General');
+    if (muscleEl) muscleEl.textContent = `${musclesText} • ${ex.equipment || 'General'}`;
     if (nameEl) nameEl.textContent = ex.name;
+    if (englishNameEl) englishNameEl.textContent = ex.englishName ? `[${ex.englishName}]` : '';
 
-    // Video o Thumbnail de Exercemus
+    // Imagen ampliada con filtro editorial y fallback a SVG
     if (videoContainer) {
-      let vidId = ex.video_id;
-      if (!vidId && ex.video) {
-        const match = ex.video.match(/(?:v=|youtu\.be\/)([\w-]+)/);
-        if (match) vidId = match[1];
-      }
-
-      if (vidId) {
-        videoContainer.innerHTML = `
-          <iframe 
-            src="https://www.youtube-nocookie.com/embed/${vidId}?rel=0" 
-            title="${ex.name}" 
-            frameborder="0" 
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-            allowfullscreen>
-          </iframe>
-        `;
-      } else {
-        videoContainer.innerHTML = `
-          <img src="${ExerciseFigure.getDataUri(ex)}" alt="${ex.name}" />
-        `;
-      }
+      const fallbackSvg = ExerciseFigure.getDataUri(ex);
+      const imgSrc = ex.image || fallbackSvg;
+      videoContainer.innerHTML = `
+        <img src="${imgSrc}" alt="${ex.name}" style="width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%) contrast(1.25) brightness(0.9);" onerror="this.onerror=null; this.src='${fallbackSvg}';" />
+      `;
     }
 
     // Músculos
     if (musclesRow) {
-      const allMuscles = [...(ex.primary_muscles_es || ex.primary_muscles || []), ...(ex.secondary_muscles_es || ex.secondary_muscles || [])];
+      const allMuscles = ex.muscles && ex.muscles.length > 0 ? ex.muscles : [ex.muscleGroup || "General"];
       musclesRow.innerHTML = allMuscles.map(m => `<span class="detail-tag">${m}</span>`).join('');
     }
 
-    // Instrucciones
-    if (instList) {
-      const instructions = ex.instructions || [ex.description || "Realiza el ejercicio controlando la carga en todo el recorrido."];
-      instList.innerHTML = instructions.map(step => `<li>${step}</li>`).join('');
+    // Equipamiento y Categoría
+    if (equipmentRow) {
+      const tags = [ex.equipment || 'Peso corporal', ex.category || 'Fuerza • Empuje'];
+      equipmentRow.innerHTML = tags.map(t => `<span class="detail-tag">${t}</span>`).join('');
     }
 
-    // Tips
-    if (tipsSection && tipsList) {
-      if (ex.tips && ex.tips.length > 0) {
-        tipsSection.style.display = "block";
-        tipsList.innerHTML = ex.tips.map(t => `<li>${t}</li>`).join('');
-      } else {
-        tipsSection.style.display = "none";
-      }
+    // Enlace de Guía Técnica Oficial
+    if (guideLink) {
+      guideLink.href = ex.detailUrl || `https://smartworkout.app/es/biblioteca-ejercicios`;
+      guideLink.style.display = 'inline-flex';
     }
 
     if (detailModal) detailModal.classList.add("active");

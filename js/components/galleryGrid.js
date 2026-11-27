@@ -128,6 +128,8 @@ export class EditorialCollage {
         const nameB = ex.exerciseB?.name_es || ex.exerciseB?.name || "Ejercicio B";
         const figA = ExerciseFigure.getDataUri(ex.exerciseA);
         const figB = ExerciseFigure.getDataUri(ex.exerciseB);
+        const imgA = ex.exerciseA?.image || figA;
+        const imgB = ex.exerciseB?.image || figB;
 
         const setsA = ex.exerciseA?.sets || [];
         const setsB = ex.exerciseB?.sets || [];
@@ -144,8 +146,8 @@ export class EditorialCollage {
 
         tile.innerHTML = `
           <div class="tile-dual-images">
-            <img src="${figA}" alt="${nameA}" class="tile-dual-half-img" loading="lazy" />
-            <img src="${figB}" alt="${nameB}" class="tile-dual-half-img" loading="lazy" />
+            <img src="${imgA}" alt="${nameA}" class="tile-dual-half-img" loading="lazy" onerror="this.onerror=null; this.src='${figA}';" />
+            <img src="${imgB}" alt="${nameB}" class="tile-dual-half-img" loading="lazy" onerror="this.onerror=null; this.src='${figB}';" />
           </div>
           <div class="tile-gradient-overlay"></div>
 
@@ -201,9 +203,10 @@ export class EditorialCollage {
         }
 
         const figureUri = ExerciseFigure.getDataUri(ex);
+        const imgSrc = ex.image || figureUri;
 
         tile.innerHTML = `
-          <img src="${figureUri}" alt="${ex.name}" class="tile-bg-image" loading="lazy" />
+          <img src="${imgSrc}" alt="${ex.name}" class="tile-bg-image" loading="lazy" onerror="this.onerror=null; this.src='${figureUri}';" />
           <div class="tile-gradient-overlay"></div>
 
           <div class="tile-header-row">
