@@ -17,9 +17,9 @@ export interface AccordionItemData {
 
 interface AccordionCarouselProps {
   items: AccordionItemData[];
-  activeIndex?: number;
-  initialActiveIndex?: number;
-  onActiveChange?: (item: AccordionItemData, index: number) => void;
+  activeIndex?: number | null;
+  initialActiveIndex?: number | null;
+  onActiveChange?: (item: AccordionItemData | null, index: number | null) => void;
   onReorder?: (fromIndex: number, toIndex: number) => void;
   footerAction?: React.ReactNode;
 }
@@ -27,24 +27,35 @@ interface AccordionCarouselProps {
 export const AccordionCarousel: React.FC<AccordionCarouselProps> = ({
   items,
   activeIndex: controlledIndex,
-  initialActiveIndex = 0,
+  initialActiveIndex = null,
   onActiveChange,
   onReorder,
   footerAction,
 }) => {
-  const [internalIndex, setInternalIndex] = useState<number>(initialActiveIndex);
+  const [internalIndex, setInternalIndex] = useState<number | null>(initialActiveIndex);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
   const selectableCount = items.filter((i) => !i.isActionSlide).length;
-  const activeIndex = controlledIndex !== undefined ? controlledIndex : internalIndex;
+  const isControlled = controlledIndex !== undefined;
+  const activeIndex = isControlled ? controlledIndex : internalIndex;
 
   useEffect(() => {
-    if (selectableCount > 0 && activeIndex >= selectableCount) {
+    if (activeIndex !== null && selectableCount > 0 && activeIndex >= selectableCount) {
       const clamped = selectableCount - 1;
-      if (controlledIndex === undefined) setInternalIndex(clamped);
+      if (!isControlled) setInternalIndex(clamped);
       if (onActiveChange && items[clamped]) onActiveChange(items[clamped], clamped);
+    } else if (activeIndex !== null && selectableCount === 0) {
+      if (!isControlled) setInternalIndex(null);
+      onActiveChange?.(null, null);
     }
-  }, [selectableCount, activeIndex, controlledIndex, items, onActiveChange]);
+  }, [selectableCount, activeIndex, isControlled, items, onActiveChange]);
+
+  const closeSlide = useCallback(() => {
+    if (!isControlled) {
+      setInternalIndex(null);
+    }
+    onActiveChange?.(null, null);
+  }, [isControlled, onActiveChange]);
 
   const selectSlide = useCallback(
     (index: number) => {
@@ -57,21 +68,31 @@ export const AccordionCarousel: React.FC<AccordionCarouselProps> = ({
         return;
       }
 
-      if (controlledIndex === undefined) {
+      if (!isControlled) {
         setInternalIndex(index);
       }
       onActiveChange?.(target, index);
     },
-    [items, controlledIndex, onActiveChange]
+    [items, isControlled, onActiveChange]
   );
 
   const handlePrev = useCallback(() => {
+    if (selectableCount < 1) return;
+    if (activeIndex === null) {
+      selectSlide(selectableCount - 1);
+      return;
+    }
     if (selectableCount <= 1) return;
     const nextIdx = activeIndex > 0 ? activeIndex - 1 : selectableCount - 1;
     selectSlide(nextIdx);
   }, [activeIndex, selectableCount, selectSlide]);
 
   const handleNext = useCallback(() => {
+    if (selectableCount < 1) return;
+    if (activeIndex === null) {
+      selectSlide(0);
+      return;
+    }
     if (selectableCount <= 1) return;
     const nextIdx = activeIndex < selectableCount - 1 ? activeIndex + 1 : 0;
     selectSlide(nextIdx);
@@ -83,12 +104,15 @@ export const AccordionCarousel: React.FC<AccordionCarouselProps> = ({
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'ArrowLeft') handlePrev();
       if (e.key === 'ArrowRight') handleNext();
+      if (e.key === 'Escape' && activeIndex !== null) closeSlide();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handlePrev, handleNext]);
+  }, [handlePrev, handleNext, activeIndex, closeSlide]);
 
   if (!items.length) return null;
+
+  const isAllCollapsed = activeIndex === null;
 
   return (
     <div className="accordion-carousel-root">
@@ -96,8 +120,10 @@ export const AccordionCarousel: React.FC<AccordionCarouselProps> = ({
       <div className="accordion-nav-bar">
         <div className="accordion-nav-left">
           <span className="accordion-counter tabular-nums">
-            {String(Math.min(activeIndex + 1, Math.max(1, selectableCount))).padStart(2, '0')} /{' '}
-            {String(Math.max(1, selectableCount)).padStart(2, '0')}
+            {activeIndex !== null
+              ? String(Math.min(activeIndex + 1, Math.max(1, selectableCount))).padStart(2, '0')
+              : '--'}{' '}
+            / {String(Math.max(1, selectableCount)).padStart(2, '0')}
           </span>
           {footerAction}
         </div>
@@ -108,7 +134,7 @@ export const AccordionCarousel: React.FC<AccordionCarouselProps> = ({
             className="accordion-arrow-btn"
             onClick={handlePrev}
             aria-label="Anterior"
-            disabled={selectableCount <= 1}
+            disabled={selectableCount < 1 || (activeIndex !== null && selectableCount <= 1)}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <path d="M15 18l-6-6 6-6" />
@@ -119,7 +145,7 @@ export const AccordionCarousel: React.FC<AccordionCarouselProps> = ({
             className="accordion-arrow-btn"
             onClick={handleNext}
             aria-label="Siguiente"
-            disabled={selectableCount <= 1}
+            disabled={selectableCount < 1 || (activeIndex !== null && selectableCount <= 1)}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <path d="M9 18l6-6-6-6" />
@@ -128,10 +154,10 @@ export const AccordionCarousel: React.FC<AccordionCarouselProps> = ({
         </div>
       </div>
 
-      {/* Lista horizontal de láminas acordeón expansivas (sin auto-play) */}
-      <ul className="accordion-list">
+      {/* Acordeón horizontal en escritorio / acordeón vertical táctil en móvil */}
+      <ul className={`accordion-list ${isAllCollapsed ? 'all-collapsed' : ''}`}>
         {items.map((item, idx) => {
-          const isActive = !item.isActionSlide && idx === activeIndex;
+          const isActive = !item.isActionSlide && activeIndex !== null && idx === activeIndex;
           const canDrag = Boolean(onReorder) && !item.isActionSlide;
 
           return (
@@ -162,7 +188,7 @@ export const AccordionCarousel: React.FC<AccordionCarouselProps> = ({
                 item.isActionSlide ? 'is-action-slide' : ''
               } ${dragIndex === idx ? 'is-dragging' : ''}`}
             >
-              {/* Resplandor ambiental sutil detrás de la figura en lámina activa */}
+              {/* Resplandor ambiental sutil detrás de la figura */}
               {!item.isActionSlide && <div className="accordion-slide-ambient-glow" />}
 
               {/* Fondo visual monocromático (imagen específica o mapa corporal dinámico híbrido) */}
@@ -174,6 +200,9 @@ export const AccordionCarousel: React.FC<AccordionCarouselProps> = ({
                   <img
                     src={item.image}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
                     className={`accordion-slide-bg ${
                       item.imageMode === 'exercise' ? 'mode-exercise' : 'mode-anatomy'
                     }`}
@@ -181,7 +210,7 @@ export const AccordionCarousel: React.FC<AccordionCarouselProps> = ({
                 )
               )}
 
-              {/* Cortina oscura vertical que se desliza hacia abajo al expandir */}
+              {/* Cortina oscura que se desliza al expandir */}
               {!item.isActionSlide && <div className="accordion-slide-curtain" />}
 
               {/* Lámina de Acción (+ Nueva Rutina / + Añadir ejercicio) */}
@@ -191,13 +220,16 @@ export const AccordionCarousel: React.FC<AccordionCarouselProps> = ({
                   <span className="accordion-vertical-title">{item.title}</span>
                 </div>
               ) : !isActive ? (
-                /* Vista Colapsada: Índice + Título vertical + Badge de progreso */
+                /* Vista Colapsada: Vertical en escritorio / Barra horizontal legible en móvil */
                 <div className="accordion-collapsed-inner">
                   <span className="accordion-collapsed-index tabular-nums">
                     {item.indexLabel}
                   </span>
 
-                  <span className="accordion-vertical-title">{item.title}</span>
+                  <div className="accordion-collapsed-title-wrap">
+                    <span className="accordion-vertical-title">{item.title}</span>
+                    <span className="accordion-mobile-subtitle">{item.subtitle}</span>
+                  </div>
 
                   {item.badge ? (
                     <span
@@ -212,13 +244,13 @@ export const AccordionCarousel: React.FC<AccordionCarouselProps> = ({
                   )}
                 </div>
               ) : (
-                /* Vista Expandida (data-active="true"): Encabezado + Contenido Interactivo */
+                /* Vista Expandida (data-active="true"): Encabezado + Botón cerrar (×) + Contenido */
                 <div
                   className="accordion-expanded-inner"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="accordion-expanded-header">
-                    <div style={{ minWidth: 0 }}>
+                    <div style={{ minWidth: 0, flex: 1 }}>
                       <div className="accordion-expanded-kicker">
                         <span className="tabular-nums">{item.indexLabel}</span>
                         <span>•</span>
@@ -227,15 +259,29 @@ export const AccordionCarousel: React.FC<AccordionCarouselProps> = ({
                       <h2 className="accordion-expanded-title">{item.title}</h2>
                     </div>
 
-                    {item.badge && (
-                      <span
-                        className={`accordion-expanded-badge tabular-nums ${
-                          item.isCompleted ? 'completed' : ''
-                        }`}
+                    <div className="accordion-expanded-header-right">
+                      {item.badge && (
+                        <span
+                          className={`accordion-expanded-badge tabular-nums ${
+                            item.isCompleted ? 'completed' : ''
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        className="accordion-close-btn"
+                        onClick={closeSlide}
+                        aria-label="Contraer lámina"
+                        title="Contraer (ESC)"
                       >
-                        {item.badge}
-                      </span>
-                    )}
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+                          <line x1="18" y1="6" x2="6" y2="18" />
+                          <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
 
                   <div className="accordion-expanded-body">{item.expandedContent}</div>

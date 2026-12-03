@@ -65,9 +65,10 @@ const ExerciseCard: React.FC<ExerciseCardProps> = React.memo(
       >
         <div className="catalog-card-media-layer">
           <ExerciseMedia
+            exerciseId={exercise.id}
             name={exercise.name}
             muscleGroup={exercise.muscleGroup}
-            imageUrl={exercise.hdImage || exercise.image}
+            imageUrl={exercise.hdImage || exercise.image || exercise.stills?.[0] || null}
           />
         </div>
         <div className="catalog-card-gradient" />
@@ -411,9 +412,10 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               {/* Ilustración / Animación HD integrada limpiamente sin bordes rígidos */}
               <div className="floating-detail-media">
                 <ExerciseMedia
+                  exerciseId={selectedEx.id}
                   name={selectedEx.name}
                   muscleGroup={selectedEx.muscleGroup}
-                  imageUrl={selectedEx.hdImage || selectedEx.image}
+                  imageUrl={selectedEx.hdImage || selectedEx.image || selectedEx.stills?.[0] || null}
                   videoUrl={selectedEx.videoUrl || selectedEx.mediaUrl}
                   preferVideo={true}
                 />

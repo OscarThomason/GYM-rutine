@@ -58,7 +58,7 @@ export const RoutineDetailView: React.FC<RoutineDetailViewProps> = ({
 
   const routine = getRoutineById(routineId);
 
-  const [selectedBlockIdx, setSelectedBlockIdx] = useState(0);
+  const [selectedBlockIdx, setSelectedBlockIdx] = useState<number | null>(null);
   const [isAddPickerOpen, setAddPickerOpen] = useState(false);
   const [pickerQuery, setPickerQuery] = useState('');
   const [pickerMuscle, setPickerMuscle] = useState('all');
@@ -68,10 +68,10 @@ export const RoutineDetailView: React.FC<RoutineDetailViewProps> = ({
     session.routineId === routineId;
 
   const blocks = isThisSessionActive ? session.blocks : routine?.blocks || [];
-  const activeSlideIndex = isThisSessionActive ? session.activeBlockIndex : selectedBlockIdx;
+  const activeSlideIndex = selectedBlockIdx;
 
   useEffect(() => {
-    setSelectedBlockIdx(0);
+    setSelectedBlockIdx(null);
     setAddPickerOpen(false);
   }, [routineId]);
 
@@ -96,13 +96,16 @@ export const RoutineDetailView: React.FC<RoutineDetailViewProps> = ({
     return searchCatalog(pickerQuery, pickerMuscle, 'all').slice(0, 36);
   }, [isAddPickerOpen, pickerQuery, pickerMuscle, searchCatalog]);
 
-  const handleSelectSlide = (idx: number) => {
-    if (idx < 0 || idx >= blocks.length) return;
+  const handleSelectSlide = (idx: number | null) => {
     audioEngine.play('click');
+    if (idx === null) {
+      setSelectedBlockIdx(null);
+      return;
+    }
+    if (idx < 0 || idx >= blocks.length) return;
+    setSelectedBlockIdx(idx);
     if (isThisSessionActive) {
       setActiveBlockIndex(idx);
-    } else {
-      setSelectedBlockIdx(idx);
     }
   };
 
@@ -112,9 +115,8 @@ export const RoutineDetailView: React.FC<RoutineDetailViewProps> = ({
     reorderRoutineBlocks(routine.id, from, to);
     if (isThisSessionActive) {
       reorderSessionBlocks(from, to);
-    } else {
-      setSelectedBlockIdx(to);
     }
+    setSelectedBlockIdx((prev) => (prev === null ? null : to));
   };
 
   const handleAddExerciseLive = (ex: CatalogExercise) => {

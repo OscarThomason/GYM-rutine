@@ -12,7 +12,8 @@ interface ExerciseMediaProps {
 }
 
 // Componente resiliente para ejercicios individuales:
-// Resuelve siempre la imagen/animación real de exercises.json y NUNCA muestra los renders anatómicos de categoría.
+// Resuelve la cadena completa de URLs reales de exercises.json con referrerPolicy="no-referrer"
+// y solo muestra el respaldo de mancuerna si todas las URLs fallan realmente.
 export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
   ({
     exerciseId,
@@ -23,27 +24,47 @@ export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
     preferVideo = false,
     className = '',
   }) => {
-    const [mediaFailed, setMediaFailed] = useState(false);
+    const [videoFailed, setVideoFailed] = useState(false);
+    const [imgCandidateIdx, setImgCandidateIdx] = useState(0);
 
-    // Si imageUrl o videoUrl faltan, buscar automáticamente el ejercicio en exercises.json
+    // Buscar el registro del catálogo para tener stills/hdImage/videoUrl de respaldo
     const resolvedCatalog = useMemo(() => {
-      if (imageUrl && (!preferVideo || videoUrl)) return null;
       return (
         (exerciseId ? findCatalogExercise(exerciseId, muscleGroup) : undefined) ||
         findCatalogExercise(name, muscleGroup) ||
         null
       );
-    }, [exerciseId, name, muscleGroup, imageUrl, videoUrl, preferVideo]);
+    }, [exerciseId, name, muscleGroup]);
 
-    const finalImageUrl = imageUrl || resolvedCatalog?.hdImage || resolvedCatalog?.image || null;
+    // Lista deduplicada de candidatos de imagen (imageUrl -> hdImage -> image -> stills[])
+    const imageCandidates = useMemo(() => {
+      const raw = [
+        imageUrl,
+        resolvedCatalog?.hdImage,
+        resolvedCatalog?.image,
+        ...(resolvedCatalog?.stills || []),
+      ];
+      const unique: string[] = [];
+      for (const candidate of raw) {
+        if (typeof candidate === 'string' && candidate.trim().length > 0 && !unique.includes(candidate)) {
+          unique.push(candidate);
+        }
+      }
+      return unique;
+    }, [imageUrl, resolvedCatalog]);
+
     const finalVideoUrl = videoUrl || resolvedCatalog?.videoUrl || resolvedCatalog?.mediaUrl || null;
+    const candidatesKey = imageCandidates.join('|');
 
+    // Reiniciar estado de error cada vez que cambia el ejercicio, filtro o fuente de imagen/video
     useEffect(() => {
-      setMediaFailed(false);
-    }, [finalImageUrl, finalVideoUrl]);
+      setImgCandidateIdx(0);
+      setVideoFailed(false);
+    }, [exerciseId, name, candidatesKey, finalVideoUrl]);
 
+    const currentImageUrl = imageCandidates[imgCandidateIdx] || null;
     const isVideoValid =
-      !mediaFailed && preferVideo && finalVideoUrl && /\.(mp4|webm)(\?.*)?$/i.test(finalVideoUrl);
+      !videoFailed && preferVideo && finalVideoUrl && /\.(mp4|webm)(\?.*)?$/i.test(finalVideoUrl);
 
     if (isVideoValid && finalVideoUrl) {
       return (
@@ -54,8 +75,8 @@ export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
           muted
           playsInline
           preload="auto"
-          poster={finalImageUrl || undefined}
-          onError={() => setMediaFailed(true)}
+          poster={currentImageUrl || undefined}
+          onError={() => setVideoFailed(true)}
           className={className}
           style={{
             width: '100%',
@@ -68,20 +89,22 @@ export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
           <source
             src={finalVideoUrl}
             type={finalVideoUrl.toLowerCase().includes('.webm') ? 'video/webm' : 'video/mp4'}
-            onError={() => setMediaFailed(true)}
+            onError={() => setVideoFailed(true)}
           />
         </video>
       );
     }
 
-    if (!mediaFailed && finalImageUrl) {
+    if (currentImageUrl) {
       return (
         <img
-          src={finalImageUrl}
+          key={currentImageUrl}
+          src={currentImageUrl}
           alt={name}
           loading="lazy"
           decoding="async"
-          onError={() => setMediaFailed(true)}
+          referrerPolicy="no-referrer"
+          onError={() => setImgCandidateIdx((idx) => idx + 1)}
           className={className}
           style={{
             width: '100%',
@@ -93,7 +116,7 @@ export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
       );
     }
 
-    // Respaldo arquitectónico minimalista si el recurso externo no carga (sin renders anatómicos de categoría)
+    // Respaldo arquitectónico minimalista únicamente si todas las URLs externas fallan
     return (
       <div
         className={className}

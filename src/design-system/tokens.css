@@ -1061,10 +1061,22 @@ button:focus-visible {
   opacity: 0.9;
 }
 
+.accordion-list.all-collapsed .accordion-slide.is-collapsed {
+  flex: 1 1 0;
+  min-width: 112px;
+  opacity: 0.96;
+}
+
 .accordion-slide.is-collapsed:hover {
   flex-basis: 16%;
   opacity: 1;
   border-color: rgba(255, 255, 255, 0.28);
+}
+
+.accordion-list.all-collapsed .accordion-slide.is-collapsed:hover {
+  flex: 1.25 1 0;
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.34);
 }
 
 .accordion-slide.is-active {
@@ -1274,6 +1286,18 @@ button:focus-visible {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
 }
 
+.accordion-collapsed-title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.accordion-mobile-subtitle {
+  display: none;
+}
+
 .accordion-vertical-title {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
@@ -1387,6 +1411,34 @@ button:focus-visible {
   line-height: 1.12;
 }
 
+.accordion-expanded-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.accordion-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(5, 5, 5, 0.72);
+  backdrop-filter: blur(8px);
+  color: #d4d4d8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 140ms ease;
+}
+
+.accordion-close-btn:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #050505;
+}
+
 .accordion-expanded-badge {
   padding: 6px 14px;
   border-radius: 9999px;
@@ -1414,16 +1466,6 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-@media (max-width: 768px) {
-  .accordion-slide.is-active {
-    flex: 0 0 85vw;
-    min-width: 85vw;
-  }
-  .accordion-expanded-inner {
-    padding: 18px 16px;
-  }
 }
 
 @media (max-width: 640px) {
@@ -1926,7 +1968,7 @@ button:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: grayscale(100%) contrast(1.12) brightness(0.76);
+  filter: grayscale(100%) contrast(1.18) brightness(0.92);
 }
 
 .catalog-card-gradient {
@@ -3707,67 +3749,158 @@ button:focus-visible {
     padding-top: calc(var(--header-height) + 34px);
   }
 
-  /* Carrusel Acordeón optimizado para móvil y gesto horizontal táctil */
+  /* Acordeón Vertical Táctil en Móvil (< 768px): 100% de las tarjetas visibles y legibles */
   .accordion-carousel-root {
+    gap: 12px;
+  }
+
+  .accordion-list,
+  .accordion-list.all-collapsed {
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    max-height: none;
     gap: 10px;
+    overflow: visible;
+    padding: 0;
   }
 
-  .accordion-list {
-    height: calc(100dvh - 205px);
-    min-height: 440px;
-    max-height: 680px;
-    gap: 8px;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .accordion-slide {
+  .accordion-slide,
+  .accordion-slide.is-collapsed,
+  .accordion-list.all-collapsed .accordion-slide.is-collapsed,
+  .accordion-slide.is-collapsed:hover,
+  .accordion-list.all-collapsed .accordion-slide.is-collapsed:hover,
+  .accordion-slide.is-active,
+  .accordion-slide.is-action-slide,
+  .accordion-slide.is-action-slide:hover {
+    width: 100%;
+    flex: none;
+    min-width: 0;
+    max-width: 100%;
     border-radius: 14px;
+    opacity: 1;
   }
 
   .accordion-slide.is-collapsed {
-    flex: 0 0 54px;
-    min-width: 54px;
-  }
-
-  .accordion-slide.is-collapsed:hover {
-    flex-basis: 54px;
+    min-height: 82px;
+    height: auto;
   }
 
   .accordion-slide.is-action-slide {
-    flex: 0 0 54px;
-    min-width: 54px;
-  }
-
-  .accordion-slide.is-action-slide:hover {
-    flex-basis: 54px;
+    min-height: 58px;
+    height: auto;
   }
 
   .accordion-slide.is-active {
-    flex: 0 0 calc(100vw - 32px);
-    min-width: min(300px, calc(100vw - 32px));
-    max-width: calc(100vw - 32px);
-    scroll-snap-align: center;
+    height: auto;
+    min-height: 0;
+  }
+
+  /* Miniatura anatómica/ejercicio encuadrada a la derecha en la barra colapsada móvil */
+  .accordion-slide.is-collapsed .accordion-slide-bg {
+    left: auto;
+    right: 0;
+    width: 48%;
+    height: 100%;
+    padding: 6px;
+    object-position: center;
+    transform: none;
+  }
+
+  .accordion-slide.is-collapsed .accordion-slide-bg-node {
+    left: auto;
+    right: 6px;
+    width: 44%;
+    padding: 6px;
+    justify-content: flex-end;
+    transform: none;
+  }
+
+  .accordion-slide.is-collapsed .accordion-slide-curtain {
+    background: linear-gradient(
+      to right,
+      #080808 0%,
+      rgba(8, 8, 8, 0.92) 48%,
+      rgba(8, 8, 8, 0.28) 100%
+    );
+    transform: none;
+  }
+
+  .accordion-slide.is-active .accordion-slide-bg,
+  .accordion-slide.is-active .accordion-slide-bg-node {
+    opacity: 0.22;
   }
 
   .accordion-collapsed-inner {
-    padding: 14px 4px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    gap: 14px;
+    min-height: 82px;
+    height: auto;
+  }
+
+  .accordion-collapsed-index {
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .accordion-collapsed-title-wrap {
+    flex: 1;
+    align-items: flex-start;
+    gap: 4px;
+    text-align: left;
   }
 
   .accordion-vertical-title {
-    font-size: 11px;
-    letter-spacing: 0.15em;
-    max-height: 220px;
+    writing-mode: horizontal-tb;
+    transform: none;
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-transform: none;
+    max-height: none;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.22;
+  }
+
+  .accordion-mobile-subtitle {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a1a1aa;
+    line-height: 1.3;
   }
 
   .accordion-collapsed-badge {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     font-size: 10.5px;
+    flex-shrink: 0;
+  }
+
+  .accordion-action-inner {
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 16px;
+    height: auto;
+  }
+
+  .accordion-action-inner .accordion-vertical-title {
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 
   .accordion-expanded-inner {
-    padding: 14px 14px;
+    height: auto;
+    padding: 16px 14px;
   }
 
   .accordion-expanded-header {
@@ -3776,7 +3909,7 @@ button:focus-visible {
   }
 
   .accordion-expanded-title {
-    font-size: clamp(1.15rem, 5vw, 1.55rem);
+    font-size: clamp(1.15rem, 5vw, 1.5rem);
   }
 
   .accordion-expanded-badge {
@@ -3784,10 +3917,15 @@ button:focus-visible {
     font-size: 11px;
   }
 
+  .accordion-close-btn {
+    width: 32px;
+    height: 32px;
+  }
+
   .accordion-expanded-body {
     padding-top: 12px;
     gap: 10px;
-    -webkit-overflow-scrolling: touch;
+    overflow: visible;
   }
 }
 
@@ -3819,18 +3957,6 @@ button:focus-visible {
   .section-kicker {
     font-size: 9.5px;
     letter-spacing: 0.1em;
-  }
-
-  /* Carrusel Acordeón ancho móvil ajustado al padding 12px */
-  .accordion-list {
-    height: calc(100dvh - 190px);
-    min-height: 430px;
-  }
-
-  .accordion-slide.is-active {
-    flex: 0 0 calc(100vw - 24px);
-    min-width: min(296px, calc(100vw - 24px));
-    max-width: calc(100vw - 24px);
   }
 
   /* Controles circulares de rutina activa y dock de descanso */
