@@ -153,6 +153,13 @@ class AppEditorialController {
     this.loggerExerciseIndex = 0;
 
     this.catalogSelectedFilter = 'all';
+    this.catalogSelectedMuscle = 'all';
+    this.catalogSelectedEquipment = 'all';
+    this.catalogPageSize = 24;
+    this.catalogFilteredList = [];
+    this.catalogRenderedCount = 0;
+    this.catalogObserver = null;
+    this.catalogSearchDebounce = null;
     this.selectedExerciseForDetail = null;
     this.builderCallback = null;
   }
@@ -1534,7 +1541,53 @@ class AppEditorialController {
     const btnAddToRoutine = document.getElementById("btnAddToCurrentRoutine");
 
     if (btnClose) btnClose.addEventListener("click", () => modal.classList.remove("active"));
-    if (btnCloseDetail) btnCloseDetail.addEventListener("click", () => detailModal.classList.remove("active"));
+    if (btnCloseDetail) {
+      btnCloseDetail.addEventListener("click", () => {
+        detailModal.classList.remove("active");
+        const vc = document.getElementById("detailVideoContainer");
+        if (vc) vc.innerHTML = "";
+      });
+    }
+
+    // Delegación única de clics en el mosaico del catálogo
+    const catalogContainer = document.getElementById("catalogResultsContainer");
+    if (catalogContainer) {
+      catalogContainer.addEventListener("click", (e) => {
+        const tile = e.target.closest(".catalog-tile");
+        if (!tile) return;
+        const exId = tile.dataset.exerciseId;
+        const ex = EXERCISES.find(item => item.id === exId);
+        if (ex) {
+          this.openExerciseDetail(ex);
+        }
+      });
+    }
+
+    // Botón minimalista "Cargar más ejercicios" (bloques de 24)
+    const btnLoadMore = document.getElementById("btnCatalogLoadMore");
+    if (btnLoadMore) {
+      btnLoadMore.addEventListener("click", () => {
+        soundManager.play("click");
+        this.appendCatalogBatch();
+      });
+    }
+
+    // Scroll infinito progresivo con IntersectionObserver sobre la barra de paginación
+    const scrollArea = document.getElementById("catalogScrollArea");
+    const paginationBar = document.getElementById("catalogPaginationBar");
+    if (scrollArea && paginationBar && typeof IntersectionObserver !== "undefined") {
+      this.catalogObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting && this.catalogRenderedCount < this.catalogFilteredList.length) {
+              this.appendCatalogBatch();
+            }
+          }
+        },
+        { root: scrollArea, rootMargin: "220px 0px", threshold: 0.01 }
+      );
+      this.catalogObserver.observe(paginationBar);
+    }
 
     // Evento para añadir ejercicio desde el diseñador de rutinas
     window.addEventListener("open-catalog-for-builder", (e) => {
@@ -1572,7 +1625,10 @@ class AppEditorialController {
     }
 
     if (searchInput) {
-      searchInput.addEventListener("input", () => this.renderCatalogResults());
+      searchInput.addEventListener("input", () => {
+        clearTimeout(this.catalogSearchDebounce);
+        this.catalogSearchDebounce = setTimeout(() => this.renderCatalogResults(), 120);
+      });
     }
 
     // Botón "Añadir a Rutina" desde el modal de detalle
@@ -1663,23 +1719,102 @@ class AppEditorialController {
     }
   }
 
+  createCatalogTileElement(ex, idx) {
+    const tile = document.createElement("div");
+    tile.className = "catalog-tile";
+    tile.dataset.exerciseId = ex.id;
+
+    const orderStr = String(idx + 1).padStart(2, "0");
+    const muscleText = (ex.muscles && ex.muscles.length > 0)
+      ? ex.muscles.join(" • ")
+      : (ex.muscleGroup || "General");
+
+    // Contenedor de vista previa con fondo reservado (#0D0D0D) para evitar layout shift y parpadeo
+    const mediaBox = document.createElement("div");
+    mediaBox.className = "catalog-tile-media";
+
+    const imgSrc = ex.hdImage || ex.image;
+    if (imgSrc) {
+      const img = document.createElement("img");
+      img.src = imgSrc;
+      img.alt = ex.name;
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", () => {
+        mediaBox.innerHTML = ExerciseFigure.getSvg(ex);
+      }, { once: true });
+      mediaBox.appendChild(img);
+    } else {
+      mediaBox.innerHTML = ExerciseFigure.getSvg(ex);
+    }
+
+    const gradient = document.createElement("div");
+    gradient.className = "catalog-tile-gradient";
+
+    const header = document.createElement("div");
+    header.className = "catalog-tile-header";
+
+    const orderSpan = document.createElement("span");
+    orderSpan.className = "catalog-tile-order";
+    orderSpan.textContent = orderStr;
+
+    const equipSpan = document.createElement("span");
+    equipSpan.className = "catalog-tile-muscle";
+    equipSpan.textContent = ex.equipment || "Peso corporal";
+
+    header.appendChild(orderSpan);
+    header.appendChild(equipSpan);
+
+    const footer = document.createElement("div");
+    footer.className = "catalog-tile-footer";
+
+    const titleEl = document.createElement("h4");
+    titleEl.className = "catalog-tile-name";
+    titleEl.textContent = ex.name;
+
+    const actionSpan = document.createElement("span");
+    actionSpan.className = "catalog-tile-action";
+    actionSpan.textContent = `${muscleText} →`;
+
+    footer.appendChild(titleEl);
+    footer.appendChild(actionSpan);
+
+    tile.appendChild(mediaBox);
+    tile.appendChild(gradient);
+    tile.appendChild(header);
+    tile.appendChild(footer);
+
+    return tile;
+  }
+
   renderCatalogResults() {
     const searchInput = document.getElementById("catalogSearchInput");
     const container = document.getElementById("catalogResultsContainer");
+    const scrollArea = document.getElementById("catalogScrollArea");
     const countEl = document.getElementById("catalogCountDisplay");
+    const paginationBar = document.getElementById("catalogPaginationBar");
     if (!container) return;
 
     const query = searchInput?.value || "";
     const muscle = this.catalogSelectedMuscle || "all";
     const equipment = this.catalogSelectedEquipment || "all";
     const allResults = searchExercises(query, muscle, equipment);
-    const results = allResults.slice(0, 100);
+
+    this.catalogFilteredList = allResults;
+    this.catalogRenderedCount = 0;
 
     if (countEl) {
-      countEl.textContent = `${allResults.length} ${allResults.length === 1 ? 'ejercicio' : 'ejercicios'} • SmartWorkout`;
+      countEl.textContent = `${allResults.length.toLocaleString("es-ES")} ${allResults.length === 1 ? "ejercicio" : "ejercicios"} • SmartWorkout`;
     }
 
-    if (results.length === 0) {
+    if (scrollArea) {
+      scrollArea.scrollTop = 0;
+    }
+
+    container.innerHTML = "";
+
+    if (allResults.length === 0) {
+      if (paginationBar) paginationBar.style.display = "none";
       container.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; color: var(--color-gray-400); padding: 3rem 1rem;">
           <p style="font-family: var(--font-mono); font-size: 12px; color: var(--color-white); margin-bottom: 6px;">No se encontraron ejercicios</p>
@@ -1689,37 +1824,132 @@ class AppEditorialController {
       return;
     }
 
-    container.innerHTML = results.map((ex, idx) => {
-      const orderStr = String(idx + 1).padStart(2, '0');
-      const muscleText = (ex.muscles && ex.muscles.length > 0) ? ex.muscles.join(' • ') : (ex.muscleGroup || 'General');
-      const fallbackSvg = ExerciseFigure.getDataUri(ex);
-      const imgSrc = ex.image || fallbackSvg;
+    // Cargar únicamente el primer bloque de 24 ejercicios (sin saturar el DOM)
+    this.appendCatalogBatch();
+  }
 
-      return `
-        <div class="catalog-tile" data-exercise-id="${ex.id}">
-          <img src="${imgSrc}" alt="${ex.name}" loading="lazy" onerror="this.onerror=null; this.src='${fallbackSvg}';" />
-          <div class="catalog-tile-gradient"></div>
-          <div class="catalog-tile-header">
-            <span class="catalog-tile-order">${orderStr}</span>
-            <span class="catalog-tile-muscle">${ex.equipment || 'General'}</span>
-          </div>
-          <div class="catalog-tile-footer">
-            <h4 class="catalog-tile-name">${ex.name}</h4>
-            <span class="catalog-tile-action">${muscleText} →</span>
-          </div>
-        </div>
-      `;
-    }).join('');
+  appendCatalogBatch() {
+    const container = document.getElementById("catalogResultsContainer");
+    const paginationBar = document.getElementById("catalogPaginationBar");
+    const paginationMeta = document.getElementById("catalogPaginationMeta");
+    const btnLoadMore = document.getElementById("btnCatalogLoadMore");
+    if (!container) return;
 
-    container.querySelectorAll(".catalog-tile").forEach(tile => {
-      tile.addEventListener("click", (e) => {
-        const exId = e.currentTarget.dataset.exerciseId;
-        const ex = EXERCISES.find(item => item.id === exId);
-        if (ex) {
-          this.openExerciseDetail(ex);
+    const total = this.catalogFilteredList.length;
+    const start = this.catalogRenderedCount;
+    if (start >= total) {
+      if (paginationBar) paginationBar.style.display = "none";
+      return;
+    }
+
+    const end = Math.min(start + this.catalogPageSize, total);
+    const fragment = document.createDocumentFragment();
+
+    for (let i = start; i < end; i++) {
+      fragment.appendChild(this.createCatalogTileElement(this.catalogFilteredList[i], i));
+    }
+
+    container.appendChild(fragment);
+    this.catalogRenderedCount = end;
+
+    if (paginationBar) {
+      const remaining = total - end;
+      if (remaining > 0) {
+        paginationBar.style.display = "flex";
+        if (paginationMeta) {
+          paginationMeta.textContent = `Mostrando ${end} de ${total.toLocaleString("es-ES")} ejercicios`;
         }
-      });
-    });
+        if (btnLoadMore) {
+          const nextBatch = Math.min(this.catalogPageSize, remaining);
+          btnLoadMore.textContent = `Cargar más ejercicios (+${nextBatch})`;
+        }
+      } else {
+        paginationBar.style.display = "none";
+      }
+    }
+  }
+
+  renderDetailMedia(ex, forceVector = false) {
+    const videoContainer = document.getElementById("detailVideoContainer");
+    if (!videoContainer) return;
+
+    videoContainer.innerHTML = "";
+
+    const mediaUrl = ex.videoUrl || ex.mediaUrl || "";
+    const isVideo = /\.(mp4|webm)(\?.*)?$/i.test(mediaUrl);
+    const imageUrl = ex.hdImage || ex.image || "";
+    const hasExternalMedia = isVideo || Boolean(imageUrl);
+
+    const mountVectorFallback = () => {
+      videoContainer.innerHTML = ExerciseFigure.getSvg(ex, { width: 480, height: 300 });
+      const badge = document.createElement("span");
+      badge.className = "detail-media-badge";
+      badge.textContent = "VECTOR SVG HD";
+      videoContainer.appendChild(badge);
+
+      if (hasExternalMedia) {
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "detail-media-toggle-btn";
+        toggleBtn.textContent = isVideo ? "Ver Animación HD" : "Ver Imagen HD";
+        toggleBtn.addEventListener("click", () => this.renderDetailMedia(ex, false));
+        videoContainer.appendChild(toggleBtn);
+      }
+    };
+
+    if (forceVector || !hasExternalMedia) {
+      mountVectorFallback();
+      return;
+    }
+
+    if (isVideo) {
+      const video = document.createElement("video");
+      video.autoplay = true;
+      video.loop = true;
+      video.muted = true;
+      video.playsInline = true;
+      video.setAttribute("autoplay", "");
+      video.setAttribute("loop", "");
+      video.setAttribute("muted", "");
+      video.setAttribute("playsinline", "");
+      video.preload = "auto";
+      if (imageUrl) video.poster = imageUrl;
+
+      const source = document.createElement("source");
+      source.src = mediaUrl;
+      source.type = mediaUrl.toLowerCase().includes(".webm") ? "video/webm" : "video/mp4";
+      video.appendChild(source);
+
+      video.addEventListener("error", () => mountVectorFallback(), { once: true });
+      source.addEventListener("error", () => mountVectorFallback(), { once: true });
+
+      videoContainer.appendChild(video);
+      video.play().catch(() => {});
+
+      const badge = document.createElement("span");
+      badge.className = "detail-media-badge";
+      badge.textContent = "ANIMACIÓN HD";
+      videoContainer.appendChild(badge);
+    } else if (imageUrl) {
+      const img = document.createElement("img");
+      img.src = imageUrl;
+      img.alt = ex.name;
+      img.decoding = "async";
+      img.addEventListener("error", () => mountVectorFallback(), { once: true });
+      videoContainer.appendChild(img);
+
+      const badge = document.createElement("span");
+      badge.className = "detail-media-badge";
+      badge.textContent = "IMAGEN HD";
+      videoContainer.appendChild(badge);
+    }
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "detail-media-toggle-btn";
+    toggleBtn.textContent = "Vista Vectorial";
+    toggleBtn.addEventListener("click", () => this.renderDetailMedia(ex, true));
+    videoContainer.appendChild(toggleBtn);
   }
 
   openExerciseDetail(ex) {
@@ -1730,9 +1960,13 @@ class AppEditorialController {
     const muscleEl = document.getElementById("detailExMuscleGroup");
     const nameEl = document.getElementById("detailExName");
     const englishNameEl = document.getElementById("detailExEnglishName");
-    const videoContainer = document.getElementById("detailVideoContainer");
     const musclesRow = document.getElementById("detailMusclesRow");
     const equipmentRow = document.getElementById("detailEquipmentRow");
+    const instructionsSection = document.getElementById("detailInstructionsSection");
+    const instructionsList = document.getElementById("detailInstructionsList");
+    const tipsSection = document.getElementById("detailTipsSection");
+    const tipsList = document.getElementById("detailTipsList");
+    const descriptionText = document.getElementById("detailDescriptionText");
     const guideLink = document.getElementById("linkTechnicalGuide");
     const routineSelect = document.getElementById("detailSelectRoutine");
     const feedbackEl = document.getElementById("detailAddRoutineFeedback");
@@ -1742,7 +1976,7 @@ class AppEditorialController {
     // Poblar selector de rutinas
     if (routineSelect) {
       const routines = getRoutines();
-      let optionsHtml = '';
+      let optionsHtml = "";
       if (this.activeRoutine) {
         optionsHtml += `<option value="active">● Rutina en pantalla: ${this.activeRoutine.title}</option>`;
       }
@@ -1757,30 +1991,51 @@ class AppEditorialController {
       routineSelect.innerHTML = optionsHtml;
     }
 
-    const musclesText = (ex.muscles && ex.muscles.length > 0) ? ex.muscles.join(' • ') : (ex.muscleGroup || 'General');
-    if (muscleEl) muscleEl.textContent = `${musclesText} • ${ex.equipment || 'General'}`;
+    const musclesText = (ex.muscles && ex.muscles.length > 0) ? ex.muscles.join(" • ") : (ex.muscleGroup || "General");
+    if (muscleEl) muscleEl.textContent = `${musclesText} • ${ex.equipment || "General"}`;
     if (nameEl) nameEl.textContent = ex.name;
-    if (englishNameEl) englishNameEl.textContent = ex.englishName ? `[${ex.englishName}]` : '';
+    if (englishNameEl) englishNameEl.textContent = ex.englishName ? `[${ex.englishName}]` : "";
 
-    // Imagen ampliada con filtro editorial y fallback a SVG
-    if (videoContainer) {
-      const fallbackSvg = ExerciseFigure.getDataUri(ex);
-      const imgSrc = ex.image || fallbackSvg;
-      videoContainer.innerHTML = `
-        <img src="${imgSrc}" alt="${ex.name}" style="width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%) contrast(1.25) brightness(0.9);" onerror="this.onerror=null; this.src='${fallbackSvg}';" />
-      `;
-    }
+    // Reproductor HD (Video MP4 en bucle silencioso / Imagen HD / Respaldo Vectorial SVG)
+    this.renderDetailMedia(ex, false);
 
     // Músculos
     if (musclesRow) {
       const allMuscles = ex.muscles && ex.muscles.length > 0 ? ex.muscles : [ex.muscleGroup || "General"];
-      musclesRow.innerHTML = allMuscles.map(m => `<span class="detail-tag">${m}</span>`).join('');
+      musclesRow.innerHTML = allMuscles.map(m => `<span class="detail-tag">${m}</span>`).join("");
     }
 
     // Equipamiento y Categoría
     if (equipmentRow) {
-      const tags = [ex.equipment || 'Peso corporal', ex.category || 'Fuerza • Empuje'];
-      equipmentRow.innerHTML = tags.map(t => `<span class="detail-tag">${t}</span>`).join('');
+      const tags = [ex.equipment || "Peso corporal", ex.category || "Fuerza"];
+      equipmentRow.innerHTML = tags.map(t => `<span class="detail-tag">${t}</span>`).join("");
+    }
+
+    // Pasos de ejecución en español
+    if (instructionsSection && instructionsList) {
+      if (Array.isArray(ex.instructions) && ex.instructions.length > 0) {
+        instructionsList.innerHTML = ex.instructions.map(step => `<li>${step}</li>`).join("");
+        instructionsSection.style.display = "block";
+      } else {
+        instructionsList.innerHTML = "";
+        instructionsSection.style.display = "none";
+      }
+    }
+
+    // Consejos técnicos en español
+    if (tipsSection && tipsList) {
+      if (Array.isArray(ex.tips) && ex.tips.length > 0) {
+        tipsList.innerHTML = ex.tips.map(tip => `<li>${tip}</li>`).join("");
+        tipsSection.style.display = "block";
+      } else {
+        tipsList.innerHTML = "";
+        tipsSection.style.display = "none";
+      }
+    }
+
+    // Descripción en español
+    if (descriptionText) {
+      descriptionText.textContent = ex.description || "Consulta la postura anatómica, variantes y biomecánica completa directamente en SmartWorkout.";
     }
 
     // Enlace de Guía Técnica Oficial

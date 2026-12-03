@@ -18,6 +18,9 @@ export class RoutineManager {
     this.catalogMuscleFilter = 'all';
     this.catalogEquipmentFilter = 'all';
     this.catalogQuery = '';
+    this.inlinePageSize = 24;
+    this.inlineFilteredList = [];
+    this.inlineRenderedCount = 0;
   }
 
   // Renderizar el constructor de rutina estilo collage editable
@@ -153,9 +156,17 @@ export class RoutineManager {
             </div>
           </div>
 
-          <!-- Mosaico de resultados del catálogo -->
-          <div class="drawer-results-grid" id="inlineCatalogResults">
-            <!-- Inyectado dinámicamente -->
+          <!-- Mosaico de resultados del catálogo (paginado 24 en 24) -->
+          <div class="drawer-scroll-wrapper" id="inlineCatalogScrollWrapper">
+            <div class="drawer-results-grid" id="inlineCatalogResults">
+              <!-- Inyectado dinámicamente -->
+            </div>
+            <div class="catalog-pagination-bar" id="inlineCatalogPaginationBar" style="display: none; padding-top: 1rem;">
+              <span class="catalog-pagination-meta" id="inlineCatalogPaginationMeta"></span>
+              <button type="button" class="btn-catalog-load-more" id="btnInlineCatalogLoadMore">
+                Cargar más ejercicios
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -467,16 +478,105 @@ export class RoutineManager {
     }
   }
 
+  createInlineCatalogCard(ex) {
+    const nameEs = ex.name || ex.name_es || "Ejercicio";
+    const muscle = (ex.muscles && ex.muscles.length > 0) ? ex.muscles.join(" • ") : (ex.muscleGroup || "General");
+    const imgSrc = ex.hdImage || ex.image;
+
+    const card = document.createElement("div");
+    card.className = "drawer-catalog-card";
+    card.dataset.exerciseId = ex.id;
+
+    const thumb = document.createElement("div");
+    thumb.className = "catalog-card-thumb";
+    thumb.style.background = "#080808";
+
+    if (imgSrc) {
+      const img = document.createElement("img");
+      img.src = imgSrc;
+      img.alt = nameEs;
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", () => {
+        img.remove();
+        thumb.insertAdjacentHTML("afterbegin", ExerciseFigure.getSvg(ex));
+      }, { once: true });
+      thumb.appendChild(img);
+    } else {
+      thumb.insertAdjacentHTML("afterbegin", ExerciseFigure.getSvg(ex));
+    }
+
+    const pill = document.createElement("span");
+    pill.className = "card-muscle-pill";
+    pill.textContent = muscle;
+    thumb.appendChild(pill);
+
+    const body = document.createElement("div");
+    body.className = "catalog-card-body";
+    body.innerHTML = `
+      <h5 class="card-exercise-name">${nameEs}</h5>
+      <span class="card-original-name">${ex.equipment || "General"}${ex.englishName ? ` • ${ex.englishName}` : ""}</span>
+    `;
+
+    const actions = document.createElement("div");
+    actions.className = "catalog-card-actions";
+    actions.innerHTML = `
+      <a href="${ex.detailUrl || "#"}" target="_blank" rel="noopener noreferrer" class="btn-preview-video" title="Ver técnica en SmartWorkout">
+        ↗ Guía
+      </a>
+      <button type="button" class="btn-select-exercise-action" data-action="add-to-routine">
+        ${this.superserieTargetIndex !== null ? "+ Vincular" : "+ Añadir"}
+      </button>
+    `;
+
+    const link = actions.querySelector("a");
+    if (link) link.addEventListener("click", (e) => e.stopPropagation());
+
+    const btnAdd = actions.querySelector("[data-action='add-to-routine']");
+    if (btnAdd) {
+      btnAdd.addEventListener("click", (e) => {
+        e.stopPropagation();
+        soundManager.play("set-complete");
+        this.handleExerciseSelectedFromCatalog(ex);
+      });
+    }
+
+    card.addEventListener("click", () => {
+      soundManager.play("set-complete");
+      this.handleExerciseSelectedFromCatalog(ex);
+    });
+
+    card.appendChild(thumb);
+    card.appendChild(body);
+    card.appendChild(actions);
+    return card;
+  }
+
   renderInlineCatalogResults() {
     const container = document.getElementById("inlineCatalogResults");
+    const paginationBar = document.getElementById("inlineCatalogPaginationBar");
+    const btnLoadMore = document.getElementById("btnInlineCatalogLoadMore");
     if (!container) return;
 
     const q = this.catalogQuery || "";
     const muscle = this.catalogMuscleFilter || "all";
     const equipment = this.catalogEquipmentFilter || "all";
-    const results = searchExercises(q, muscle, equipment).slice(0, 60);
+    const allResults = searchExercises(q, muscle, equipment);
 
-    if (results.length === 0) {
+    this.inlineFilteredList = allResults;
+    this.inlineRenderedCount = 0;
+    container.innerHTML = "";
+
+    if (btnLoadMore && !btnLoadMore.dataset.bound) {
+      btnLoadMore.dataset.bound = "1";
+      btnLoadMore.addEventListener("click", () => {
+        soundManager.play("click");
+        this.appendInlineCatalogBatch();
+      });
+    }
+
+    if (allResults.length === 0) {
+      if (paginationBar) paginationBar.style.display = "none";
       container.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; color: var(--color-gray-400); padding: 3rem 1rem;">
           <p style="font-family: var(--font-mono); font-size: 12px; color: var(--color-white); margin-bottom: 6px;">No se encontraron resultados</p>
@@ -486,57 +586,41 @@ export class RoutineManager {
       return;
     }
 
-    container.innerHTML = results.map(ex => {
-      const nameEs = ex.name || ex.name_es || 'Ejercicio';
-      const muscle = (ex.muscles && ex.muscles.length > 0) ? ex.muscles.join(' • ') : (ex.muscleGroup || 'General');
-      const fallbackSvg = ExerciseFigure.getDataUri(ex);
-      const imgSrc = ex.image || fallbackSvg;
+    this.appendInlineCatalogBatch();
+  }
 
-      return `
-        <div class="drawer-catalog-card" data-exercise-id="${ex.id}">
-          <div class="catalog-card-thumb">
-            <img src="${imgSrc}" alt="${nameEs}" loading="lazy" onerror="this.onerror=null; this.src='${fallbackSvg}';" />
-            <span class="card-muscle-pill">${muscle}</span>
-          </div>
-          <div class="catalog-card-body">
-            <h5 class="card-exercise-name">${nameEs}</h5>
-            <span class="card-original-name">${ex.equipment || 'General'}${ex.englishName ? ` • ${ex.englishName}` : ''}</span>
-          </div>
-          <div class="catalog-card-actions">
-            <a href="${ex.detailUrl || '#'}" target="_blank" rel="noopener noreferrer" class="btn-preview-video" title="Ver técnica en SmartWorkout">
-              ↗ Guía
-            </a>
-            <button type="button" class="btn-select-exercise-action" data-action="add-to-routine">
-              ${this.superserieTargetIndex !== null ? '+ Vincular' : '+ Añadir'}
-            </button>
-          </div>
-        </div>
-      `;
-    }).join('');
+  appendInlineCatalogBatch() {
+    const container = document.getElementById("inlineCatalogResults");
+    const paginationBar = document.getElementById("inlineCatalogPaginationBar");
+    const paginationMeta = document.getElementById("inlineCatalogPaginationMeta");
+    const btnLoadMore = document.getElementById("btnInlineCatalogLoadMore");
+    if (!container) return;
 
-    // Eventos de selección de ejercicio
-    container.querySelectorAll(".drawer-catalog-card").forEach(card => {
-      const exId = card.dataset.exerciseId;
-      const ex = EXERCISES.find(item => item.id === exId);
+    const total = this.inlineFilteredList.length;
+    const start = this.inlineRenderedCount;
+    if (start >= total) {
+      if (paginationBar) paginationBar.style.display = "none";
+      return;
+    }
 
-      // Clic en añadir
-      const btnAdd = card.querySelector("[data-action='add-to-routine']");
-      if (btnAdd && ex) {
-        btnAdd.addEventListener("click", (e) => {
-          e.stopPropagation();
-          soundManager.play("set-complete");
-          this.handleExerciseSelectedFromCatalog(ex);
-        });
+    const end = Math.min(start + this.inlinePageSize, total);
+    const fragment = document.createDocumentFragment();
+    for (let i = start; i < end; i++) {
+      fragment.appendChild(this.createInlineCatalogCard(this.inlineFilteredList[i]));
+    }
+    container.appendChild(fragment);
+    this.inlineRenderedCount = end;
+
+    if (paginationBar) {
+      const remaining = total - end;
+      if (remaining > 0) {
+        paginationBar.style.display = "flex";
+        if (paginationMeta) paginationMeta.textContent = `Mostrando ${end} de ${total} ejercicios`;
+        if (btnLoadMore) btnLoadMore.textContent = `Cargar más ejercicios (+${Math.min(this.inlinePageSize, remaining)})`;
+      } else {
+        paginationBar.style.display = "none";
       }
-
-      // Clic en toda la tarjeta también añade
-      card.addEventListener("click", () => {
-        if (ex) {
-          soundManager.play("set-complete");
-          this.handleExerciseSelectedFromCatalog(ex);
-        }
-      });
-    });
+    }
   }
 
   handleExerciseSelectedFromCatalog(exercise) {

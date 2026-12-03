@@ -1,19 +1,33 @@
 {
   "name": "gym-rutine",
-  "version": "1.0.0",
-  "description": "Sistema de entrenamiento GYM-RUTINE con catálogo de 872 ejercicios, galería collage zoomable, bitácora de series, descansos activos y mapa anatómico de medidas y calor muscular.",
+  "version": "2.0.0",
+  "description": "Sistema de entrenamiento editorial monocromático GYM-RUTINE construido con arquitectura modular React + TypeScript.",
   "main": "server.js",
   "type": "module",
   "scripts": {
+    "dev": "vite --port 3000",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 3000",
     "start": "node server.js",
-    "dev": "node server.js"
+    "fetch:exercises": "node scripts/fetch-exercises.mjs"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
   },
   "keywords": [
     "gym",
     "fitness",
     "workout",
     "exercises",
-    "bodybuilding"
+    "design-system"
   ],
   "author": "GYM-RUTINE Team",
   "license": "MIT"
