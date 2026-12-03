@@ -97,9 +97,10 @@ export function findCatalogExercise(idOrName: string, muscleHint?: string): Cata
 }
 
 export function hydrateRoutineExerciseMedia(ex: RoutineExercise): { exercise: RoutineExercise; changed: boolean } {
-  const isBlockedSmartWorkout = Boolean(ex.image && ex.image.includes('api.smartworkout.app'));
-  const hasRealImage = Boolean(ex.image && ex.image.startsWith('http') && !isBlockedSmartWorkout);
-  if (hasRealImage) {
+  // Purgar cualquier URL externa heredada con fotografías de personas y usar solo renders anatómicos locales
+  const hasExternalUrl = Boolean(ex.image && /^https?:\/\//i.test(ex.image));
+  const hasLocalAnatomical = Boolean(ex.image && ex.image.includes('muscles/'));
+  if (hasLocalAnatomical && !hasExternalUrl && !ex.videoUrl) {
     return { exercise: ex, changed: false };
   }
 
@@ -107,23 +108,16 @@ export function hydrateRoutineExerciseMedia(ex: RoutineExercise): { exercise: Ro
     findCatalogExercise(ex.exerciseId, ex.muscleGroup) ||
     findCatalogExercise(ex.name, ex.muscleGroup);
 
-  if (!matched) {
-    return { exercise: ex, changed: false };
-  }
-
-  const resolvedImg = matched.hdImage || matched.image || null;
-  if (!resolvedImg) {
-    return { exercise: ex, changed: false };
-  }
+  const fallbackLocal = matched?.hdImage || matched?.image || 'muscles/full-body-map.png';
 
   return {
     changed: true,
     exercise: {
       ...ex,
-      exerciseId: matched.id,
-      image: resolvedImg,
-      videoUrl: matched.videoUrl || null,
-      detailUrl: ex.detailUrl || matched.detailUrl,
+      exerciseId: matched?.id || ex.exerciseId,
+      image: fallbackLocal,
+      videoUrl: null,
+      detailUrl: ex.detailUrl || matched?.detailUrl,
     },
   };
 }

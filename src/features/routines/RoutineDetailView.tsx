@@ -1,16 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import type { CatalogExercise, Routine } from '../../core/types';
-import { findCatalogExercise } from '../../core/storage/storage';
 import { useRoutines } from '../../store/RoutineContext';
 import { useSession } from '../../store/SessionContext';
 import { ExerciseSetLogger } from '../workout/ExerciseSetLogger';
 import { ExerciseMedia } from '../../design-system/biomechanics/ExerciseMedia';
-import { resolveAssetUrl } from '../../core/utils/assets';
 import {
   AccordionCarousel,
   type AccordionItemData,
 } from '../../design-system/primitives/AccordionCarousel';
 import {
+  AnatomicalExerciseRender,
   IconPause,
   IconPencil,
   IconPlay,
@@ -149,22 +148,23 @@ export const RoutineDetailView: React.FC<RoutineDetailViewProps> = ({
       const isAllDone = totalSets > 0 && doneSets === totalSets;
       const idxStr = String(idx + 1).padStart(2, '0');
 
-      const safeExImg =
-        exA.image && !exA.image.includes('api.smartworkout.app') ? exA.image : null;
-      const resolvedImg = resolveAssetUrl(
-        safeExImg ||
-          findCatalogExercise(exA.exerciseId, exA.muscleGroup)?.hdImage ||
-          findCatalogExercise(exA.name, exA.muscleGroup)?.image ||
-          null
-      );
-
       return {
         id: blk.id,
         indexLabel: blk.isSuperserie ? `${idxStr}A/B` : idxStr,
         title: exB ? `${exA.name} + ${exB.name}` : exA.name,
         subtitle: `${exA.muscleGroup} · ${exA.equipment}`,
-        image: resolvedImg,
-        imageMode: 'exercise',
+        image: null,
+        backgroundNode: (
+          <AnatomicalExerciseRender
+            exerciseId={exA.exerciseId}
+            name={exA.name}
+            muscleGroup={exA.muscleGroup}
+            muscles={exA.primaryMuscles}
+            equipment={exA.equipment}
+            viewMode="anatomy"
+          />
+        ),
+        imageMode: 'anatomy',
         badge: `${doneSets}/${totalSets}`,
         isCompleted: isAllDone,
         expandedContent: (

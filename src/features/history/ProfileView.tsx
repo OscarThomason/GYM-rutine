@@ -16,9 +16,10 @@ import {
   IconPencil,
   IconShare,
   IconStar,
+  ProfileNavIcon,
 } from '../../design-system/primitives';
 import { audioEngine } from '../../core/audio/audioEngine';
-import { compressImageFile, getInitials } from '../../core/storage/imageUtils';
+import { compressImageFile } from '../../core/storage/imageUtils';
 import { resolveAssetUrl } from '../../core/utils/assets';
 
 const MEASUREMENT_FIELDS: Array<{ key: keyof BodyMeasurements; label: string }> = [
@@ -308,7 +309,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onOpenRoutine }) => {
             {draft.avatarUrl ? (
               <img src={draft.avatarUrl} alt={draft.displayName} className="profile-avatar-img" />
             ) : (
-              <span className="profile-avatar-initials">{getInitials(draft.displayName)}</span>
+              <ProfileNavIcon className="profile-avatar-silhouette" />
             )}
             <div className="profile-avatar-hover">
               <IconCamera size={18} />

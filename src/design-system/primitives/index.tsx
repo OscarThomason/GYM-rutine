@@ -1,6 +1,10 @@
 import React from 'react';
 export { GymRoutineLogo, type GymRoutineLogoProps } from './GymRoutineLogo';
 export {
+  AnatomicalExerciseRender,
+  type AnatomicalExerciseRenderProps,
+} from './AnatomicalExerciseRender';
+export {
   RoutinesNavIcon,
   CreateRoutineNavIcon,
   CatalogNavIcon,

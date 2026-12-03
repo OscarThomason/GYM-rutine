@@ -1,19 +1,24 @@
 import type { CatalogExercise, FocusCategoryId } from '../types';
 import { resolveAssetUrl } from './assets';
 
+export type AnatomicalPattern = FocusCategoryId | 'arms';
+
 export interface SummarizedStep {
   index: string;
   phase: string;
   text: string;
 }
 
-export interface ExerciseVisualInfo {
-  frames: string[];
-  pattern: FocusCategoryId;
-  sculpturalFallbackImage: string;
+export interface AnatomicalExerciseVisualInfo {
+  pattern: AnatomicalPattern;
+  sculpturalImage: string;
+  fullBodyMapImage: string;
   primaryMuscles: string[];
   secondaryMuscles: string[];
   musclesMap: Record<string, number>;
+  techBadge: string;
+  frames: string[];
+  sculpturalFallbackImage: string;
 }
 
 function norm(value = ''): string {
@@ -22,10 +27,6 @@ function norm(value = ''): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .trim();
-}
-
-function isBlockedHost(url?: string | null): boolean {
-  return Boolean(url && url.includes('api.smartworkout.app'));
 }
 
 function detectSecondaryMuscles(
@@ -39,7 +40,6 @@ function detectSecondaryMuscles(
   const primarySet = new Set<string>();
   const secondarySet = new Set<string>();
 
-  // Separación biomecánica precisa para piernas
   if (g.includes('pierna') || g.includes('cuadricep') || g.includes('femoral')) {
     if (/rumano|femoral|isquio|curl|peso muerto|buenos dias|good morning/.test(n)) {
       primarySet.add('Femorales');
@@ -109,7 +109,6 @@ function detectSecondaryMuscles(
     }
   }
 
-  // Asegurar que ningún primario esté duplicado en secundarios
   for (const p of primarySet) {
     secondarySet.delete(p);
   }
@@ -120,57 +119,45 @@ function detectSecondaryMuscles(
   };
 }
 
-function resolveMovementPattern(primaryGroup: string): FocusCategoryId {
+function resolveAnatomicalPattern(primaryGroup: string): AnatomicalPattern {
   const g = norm(primaryGroup);
-  if (/pecho|tricep/.test(g)) return 'push';
-  if (/espalda|bicep|antebrazo/.test(g)) return 'pull';
+  if (/bicep|tricep|antebrazo/.test(g)) return 'arms';
+  if (/pecho/.test(g)) return 'push';
+  if (/espalda/.test(g)) return 'pull';
   if (/pierna|glute|cuadricep|femoral/.test(g)) return 'legs';
   return 'core';
 }
 
-const PATTERN_FALLBACK_IMAGE: Record<FocusCategoryId, string> = {
-  push: 'muscles/push.jpg',
-  pull: 'muscles/pull.jpg',
-  legs: 'muscles/legs.jpg',
-  core: 'muscles/core.jpg',
-};
+function resolveSculpturalRenderPath(primaryGroup: string): string {
+  const g = norm(primaryGroup);
+  if (/pecho|tricep/.test(g)) return 'muscles/push.jpg';
+  if (/espalda|bicep|antebrazo/.test(g)) return 'muscles/pull.jpg';
+  if (/pierna|glute|cuadricep|femoral/.test(g)) return 'muscles/legs.jpg';
+  return 'muscles/core.jpg';
+}
 
 /**
- * Resuelve las ilustraciones/fotogramas reales del ejercicio (con resolveAssetUrl)
- * y genera el respaldo anatómico escultórico y mapa primario/secundario.
+ * Resolver anatómico unificado 100% libre de fotografías de personas reales.
+ * Combina los renders escultóricos 3D en public/muscles/ con la capa SVG
+ * de iluminación de fibras primarias (#FFFFFF) y secundarias (gris luminoso).
  */
-export function getExerciseVisual(
-  exercise: Pick<
-    CatalogExercise,
-    'id' | 'name' | 'muscleGroup' | 'muscles' | 'primaryMuscles' | 'image' | 'hdImage' | 'stills'
+export function getAnatomicalExerciseVisual(
+  exercise: Partial<
+    Pick<
+      CatalogExercise,
+      'id' | 'name' | 'muscleGroup' | 'muscles' | 'primaryMuscles' | 'equipment'
+    >
   >
-): ExerciseVisualInfo {
-  const rawCandidates = [
-    exercise.hdImage,
-    exercise.image,
-    ...(exercise.stills || []),
-  ];
-
-  const frames: string[] = [];
-  for (const candidate of rawCandidates) {
-    if (
-      typeof candidate === 'string' &&
-      candidate.trim().length > 0 &&
-      !isBlockedHost(candidate)
-    ) {
-      const resolved = resolveAssetUrl(candidate);
-      if (resolved && !frames.includes(resolved)) {
-        frames.push(resolved);
-      }
-    }
-  }
-
-  const pattern = resolveMovementPattern(exercise.muscleGroup || '');
-  const sculpturalFallbackImage = resolveAssetUrl(PATTERN_FALLBACK_IMAGE[pattern]);
+): AnatomicalExerciseVisualInfo {
+  const muscleGroup = exercise.muscleGroup || 'Pecho';
+  const name = exercise.name || '';
+  const pattern = resolveAnatomicalPattern(muscleGroup);
+  const sculpturalImage = resolveAssetUrl(resolveSculpturalRenderPath(muscleGroup));
+  const fullBodyMapImage = resolveAssetUrl('muscles/full-body-map.png');
 
   const { primary, secondary } = detectSecondaryMuscles(
-    exercise.muscleGroup || '',
-    exercise.name || '',
+    muscleGroup,
+    name,
     exercise.muscles || exercise.primaryMuscles || []
   );
 
@@ -184,15 +171,24 @@ export function getExerciseVisual(
     }
   }
 
+  const equipLabel = (exercise.equipment || 'Fuerza').toUpperCase();
+  const primaryLabel = (primary[0] || muscleGroup).toUpperCase();
+  const techBadge = `${equipLabel} • ${primaryLabel}`;
+
   return {
-    frames,
     pattern,
-    sculpturalFallbackImage,
+    sculpturalImage,
+    fullBodyMapImage,
     primaryMuscles: primary,
     secondaryMuscles: secondary,
     musclesMap,
+    techBadge,
+    frames: [fullBodyMapImage, sculpturalImage],
+    sculpturalFallbackImage: sculpturalImage,
   };
 }
+
+export const getExerciseVisual = getAnatomicalExerciseVisual;
 
 function truncateWords(sentence: string, maxWords: number): string {
   const cleaned = sentence
@@ -202,7 +198,6 @@ function truncateWords(sentence: string, maxWords: number): string {
 
   if (!cleaned) return '';
 
-  // Cortar primero en punto y coma o dos puntos si ya ofrece una cláusula completa
   const primaryClause = cleaned.split(/[.;]/)[0]?.trim() || cleaned;
   const words = primaryClause.split(/\s+/);
 
@@ -214,9 +209,6 @@ function truncateWords(sentence: string, maxWords: number): string {
   return `${sliced}.`;
 }
 
-/**
- * Reduce cualquier descripción larga a una única frase biomecánica de 1 línea (máx. 14 palabras).
- */
 export function summarizeBiomechanicsLine(
   exercise: Pick<CatalogExercise, 'name' | 'muscleGroup' | 'equipment' | 'description'>
 ): string {
@@ -230,7 +222,7 @@ export function summarizeBiomechanicsLine(
   return `Trabajo técnico enfocado en ${exercise.muscleGroup.toLowerCase()} ${eq} con recorrido controlado.`.replace(/\s+/g, ' ');
 }
 
-function inferStepPhase(stepText: string, position: number, total: number, pattern: FocusCategoryId): string {
+function inferStepPhase(stepText: string, position: number, total: number, pattern: AnatomicalPattern): string {
   const t = norm(stepText);
   if (position === 0 || /coloc|sient|acuest|ponte|sujeta|agarra|ajusta|toma|pies|banco|posicion inicial/.test(t)) {
     return 'PREPARACIÓN';
@@ -245,15 +237,11 @@ function inferStepPhase(stepText: string, position: number, total: number, patte
   return position === 1 ? (pattern === 'pull' ? 'TRACCIÓN' : 'DESCENSO') : 'EJECUCIÓN';
 }
 
-/**
- * Condensa cualquier lista de instrucciones (aunque tenga 8-12 pasos)
- * en 3 o 4 pasos clave, cortos y accionables (máx. 12 palabras por paso).
- */
 export function summarizeExecutionSteps(
   steps: string[] = [],
   exercise?: Pick<CatalogExercise, 'name' | 'muscleGroup' | 'equipment'>
 ): SummarizedStep[] {
-  const pattern = resolveMovementPattern(exercise?.muscleGroup || '');
+  const pattern = resolveAnatomicalPattern(exercise?.muscleGroup || '');
   const valid = steps
     .map((s) => (s || '').replace(/\s+/g, ' ').trim())
     .filter((s) => s.length > 4);
@@ -278,7 +266,6 @@ export function summarizeExecutionSteps(
     ];
   }
 
-  // Seleccionar máximo 3 o 4 pasos representativos (inicio, fase 1, fase 2, control/final)
   let selected: string[];
   if (valid.length <= 4) {
     selected = valid;

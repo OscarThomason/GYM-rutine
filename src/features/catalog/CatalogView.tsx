@@ -2,10 +2,8 @@ import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import type { CatalogExercise } from '../../core/types';
 import { useRoutines } from '../../store/RoutineContext';
 import { useRoutineCart } from '../../store/RoutineCartContext';
-import { ExerciseMedia } from '../../design-system/biomechanics/ExerciseMedia';
+import { AnatomicalExerciseRender, IconCheck } from '../../design-system/primitives';
 import { ExerciseDetailModal } from './ExerciseDetailModal';
-import { resolveAssetUrl } from '../../core/utils/assets';
-import { IconCheck } from '../../design-system/primitives';
 import { audioEngine } from '../../core/audio/audioEngine';
 
 const PAGE_SIZE = 24;
@@ -66,11 +64,13 @@ const ExerciseCard: React.FC<ExerciseCardProps> = React.memo(
         }}
       >
         <div className="catalog-card-media-layer">
-          <ExerciseMedia
+          <AnatomicalExerciseRender
             exerciseId={exercise.id}
             name={exercise.name}
             muscleGroup={exercise.muscleGroup}
-            imageUrl={resolveAssetUrl(exercise.hdImage || exercise.image || exercise.stills?.[0] || '')}
+            muscles={exercise.muscles}
+            equipment={exercise.equipment}
+            viewMode="anatomy"
           />
         </div>
         <div className="catalog-card-gradient" />

@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import type { CatalogExercise } from '../../core/types';
 import {
-  getExerciseVisual,
+  getAnatomicalExerciseVisual,
   summarizeBiomechanicsLine,
   summarizeExecutionSteps,
   summarizeKeyTip,
 } from '../../core/utils/exercisePresentation';
-import { FullBodyAnatomyMap } from '../../design-system/biomechanics/FullBodyAnatomyMap';
-import { IconCheck } from '../../design-system/primitives';
+import { AnatomicalExerciseRender, IconCheck } from '../../design-system/primitives';
 import { audioEngine } from '../../core/audio/audioEngine';
 
 export interface ExerciseDetailModalProps {
@@ -19,8 +18,6 @@ export interface ExerciseDetailModalProps {
   onClose: () => void;
 }
 
-type PhaseMode = 'auto' | 0 | 1;
-
 export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
   exercise,
   routinesUsing,
@@ -29,12 +26,10 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
   onAddToCart,
   onClose,
 }) => {
-  const [phaseMode, setPhaseMode] = useState<PhaseMode>('auto');
-  const [autoTick, setAutoTick] = useState(0);
-  const [frameFailed, setFrameFailed] = useState(false);
+  const [viewMode, setViewMode] = useState<'anatomy' | 'sculptural'>('anatomy');
 
   const visual = useMemo(
-    () => (exercise ? getExerciseVisual(exercise) : null),
+    () => (exercise ? getAnatomicalExerciseVisual(exercise) : null),
     [exercise]
   );
 
@@ -53,14 +48,10 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
     [exercise]
   );
 
-  // Reiniciar fase y error al cambiar de ejercicio
   useEffect(() => {
-    setPhaseMode('auto');
-    setAutoTick(0);
-    setFrameFailed(false);
+    setViewMode('anatomy');
   }, [exercise?.id]);
 
-  // Cierre con Escape
   useEffect(() => {
     if (!exercise) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -70,20 +61,7 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [exercise, onClose]);
 
-  // Alternancia suave de fases 01 INICIO <-> 02 EJECUCIÓN en modo AUTO
-  const hasTwoPhases = Boolean(visual && visual.frames.length >= 2);
-  useEffect(() => {
-    if (!exercise || phaseMode !== 'auto' || !hasTwoPhases || frameFailed) return;
-    const timer = window.setInterval(() => {
-      setAutoTick((t) => (t === 0 ? 1 : 0));
-    }, 950);
-    return () => window.clearInterval(timer);
-  }, [exercise, phaseMode, hasTwoPhases, frameFailed]);
-
   if (!exercise || !visual) return null;
-
-  const activeFrameIndex = phaseMode === 'auto' ? (hasTwoPhases ? autoTick : 0) : phaseMode;
-  const activeFrameUrl = !frameFailed ? visual.frames[activeFrameIndex] || visual.frames[0] || null : null;
 
   return (
     <div
@@ -141,88 +119,55 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
 
         {/* Cuerpo en 2 Columnas Limpias (Apilado vertical en móvil < 768px) */}
         <div className="exercise-detail-body">
-          {/* COLUMNA IZQUIERDA: Visor Visual + Mapa Anatómico de Músculos Trabajados */}
+          {/* COLUMNA IZQUIERDA: Modelo Anatómico 3D Grande + Etiquetas de Músculos Trabajados */}
           <div className="exercise-detail-left">
-            {/* 1. Visor Principal del Movimiento */}
-            <div className="exercise-detail-viewer">
-              {activeFrameUrl ? (
-                <img
-                  src={activeFrameUrl}
-                  alt={`${exercise.name} — fase ${activeFrameIndex + 1}`}
-                  referrerPolicy="no-referrer"
-                  onError={() => setFrameFailed(true)}
-                  className="exercise-detail-viewer-img"
-                />
-              ) : (
-                <img
-                  src={visual.sculpturalFallbackImage}
-                  alt={exercise.name}
-                  className="exercise-detail-viewer-img sculptural"
-                />
-              )}
-
-              <span className="exercise-detail-phase-tag tabular-nums">
-                {activeFrameIndex === 0 ? '01 INICIO' : '02 EJECUCIÓN'}
-              </span>
+            <div className="exercise-detail-viewer exercise-detail-viewer-anatomy">
+              <AnatomicalExerciseRender
+                exerciseId={exercise.id}
+                name={exercise.name}
+                muscleGroup={exercise.muscleGroup}
+                muscles={exercise.muscles}
+                equipment={exercise.equipment}
+                viewMode={viewMode}
+                showTechBadge={true}
+              />
             </div>
 
-            {/* Selector minimalista de fases */}
-            {hasTwoPhases && !frameFailed && (
-              <div className="exercise-phase-selector" role="tablist" aria-label="Fases del movimiento">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={phaseMode === 0}
-                  className={`exercise-phase-btn ${phaseMode === 0 ? 'active' : ''}`}
-                  onClick={() => {
-                    audioEngine.play('click');
-                    setPhaseMode(0);
-                  }}
-                >
-                  01 INICIO
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={phaseMode === 1}
-                  className={`exercise-phase-btn ${phaseMode === 1 ? 'active' : ''}`}
-                  onClick={() => {
-                    audioEngine.play('click');
-                    setPhaseMode(1);
-                  }}
-                >
-                  02 EJECUCIÓN
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={phaseMode === 'auto'}
-                  className={`exercise-phase-btn ${phaseMode === 'auto' ? 'active' : ''}`}
-                  onClick={() => {
-                    audioEngine.play('click');
-                    setPhaseMode('auto');
-                  }}
-                >
-                  AUTO
-                </button>
-              </div>
-            )}
+            {/* Selector minimalista entre Mapa Activo (Primario + Secundario) y Render 3D Esculpido */}
+            <div className="exercise-phase-selector two-cols" role="tablist" aria-label="Vista anatómica">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === 'anatomy'}
+                className={`exercise-phase-btn ${viewMode === 'anatomy' ? 'active' : ''}`}
+                onClick={() => {
+                  audioEngine.play('click');
+                  setViewMode('anatomy');
+                }}
+              >
+                01 MAPA ACTIVO
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === 'sculptural'}
+                className={`exercise-phase-btn ${viewMode === 'sculptural' ? 'active' : ''}`}
+                onClick={() => {
+                  audioEngine.play('click');
+                  setViewMode('sculptural');
+                }}
+              >
+                02 RENDER 3D
+              </button>
+            </div>
 
-            {/* 2. Panel "Músculos Trabajados" (Mini Mapa Anatómico Primario + Secundario) */}
-            <div className="exercise-muscles-panel">
-              <div className="exercise-muscles-map-col">
-                <FullBodyAnatomyMap
-                  mode="heatmap"
-                  musclesWorked={visual.musclesMap}
-                  brighter={true}
-                />
-              </div>
+            {/* Leyenda de Músculos Trabajados (Primario #FFFFFF + Secundarios gris luminoso) */}
+            <div className="exercise-muscles-legend-card">
+              <span className="section-kicker" style={{ marginBottom: 10 }}>
+                MÚSCULOS TRABAJADOS
+              </span>
 
-              <div className="exercise-muscles-info-col">
-                <span className="section-kicker" style={{ marginBottom: 8 }}>
-                  MÚSCULOS TRABAJADOS
-                </span>
-
+              <div className="exercise-muscles-legend-rows">
                 <div className="exercise-muscle-group-block">
                   <span className="exercise-muscle-tier-label">
                     <span className="muscle-dot-primary" /> PRIMARIO
@@ -256,7 +201,6 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
 
           {/* COLUMNA DERECHA: Guía Ejecutiva Ultra-Resumida (1 línea + 3/4 pasos clave) */}
           <div className="exercise-detail-right">
-            {/* Frase biomecánica clave de 1 línea */}
             <div className="exercise-biomech-summary">
               <span className="section-kicker" style={{ marginBottom: 6 }}>
                 OBJETIVO BIOMECÁNICO
@@ -264,7 +208,6 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
               <p className="exercise-biomech-line">{summaryLine}</p>
             </div>
 
-            {/* Ejecución condensada en 3-4 tarjetas escaneables en < 5 segundos */}
             <div className="exercise-steps-section">
               <span className="section-kicker" style={{ marginBottom: 10 }}>
                 EJECUCIÓN CLAVE • {steps.length} PASOS
@@ -283,7 +226,6 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
               </div>
             </div>
 
-            {/* Clave técnica condensada (1 línea opcional) */}
             {keyTip && (
               <div className="exercise-key-tip">
                 <span className="section-kicker" style={{ marginBottom: 4 }}>
