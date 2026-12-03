@@ -4,6 +4,7 @@ import type { CartExerciseConfig } from '../../store/RoutineCartContext';
 import { useRoutineCart } from '../../store/RoutineCartContext';
 import { useRoutines } from '../../store/RoutineContext';
 import { ExerciseMedia } from '../../design-system/biomechanics/ExerciseMedia';
+import { resolveAssetUrl } from '../../core/utils/assets';
 import { FullBodyAnatomyMap } from '../../design-system/biomechanics/FullBodyAnatomyMap';
 import { Button3D, HairlineInput, IconGrip, IconListChecks } from '../../design-system/primitives';
 
@@ -311,7 +312,7 @@ export const RoutineCartDock: React.FC<RoutineCartDockProps> = ({ onRoutineSaved
                     <div className="auto-focus-preview-visual" style={{ width: 92, height: 112 }}>
                       {cartFocusAnalysis.mode === 'specific' && cartFocusAnalysis.specificImage ? (
                         <img
-                          src={cartFocusAnalysis.specificImage}
+                          src={resolveAssetUrl(cartFocusAnalysis.specificImage)}
                           alt={cartFocusAnalysis.label}
                           className="specific-focus-img"
                         />

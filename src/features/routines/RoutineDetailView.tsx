@@ -5,6 +5,7 @@ import { useRoutines } from '../../store/RoutineContext';
 import { useSession } from '../../store/SessionContext';
 import { ExerciseSetLogger } from '../workout/ExerciseSetLogger';
 import { ExerciseMedia } from '../../design-system/biomechanics/ExerciseMedia';
+import { resolveAssetUrl } from '../../core/utils/assets';
 import {
   AccordionCarousel,
   type AccordionItemData,
@@ -148,11 +149,14 @@ export const RoutineDetailView: React.FC<RoutineDetailViewProps> = ({
       const isAllDone = totalSets > 0 && doneSets === totalSets;
       const idxStr = String(idx + 1).padStart(2, '0');
 
-      const resolvedImg =
-        exA.image ||
-        findCatalogExercise(exA.exerciseId, exA.muscleGroup)?.hdImage ||
-        findCatalogExercise(exA.name, exA.muscleGroup)?.image ||
-        null;
+      const safeExImg =
+        exA.image && !exA.image.includes('api.smartworkout.app') ? exA.image : null;
+      const resolvedImg = resolveAssetUrl(
+        safeExImg ||
+          findCatalogExercise(exA.exerciseId, exA.muscleGroup)?.hdImage ||
+          findCatalogExercise(exA.name, exA.muscleGroup)?.image ||
+          null
+      );
 
       return {
         id: blk.id,

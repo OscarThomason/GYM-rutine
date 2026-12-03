@@ -3,6 +3,7 @@ import type { CatalogExercise } from '../../core/types';
 import { useRoutines } from '../../store/RoutineContext';
 import { useRoutineCart } from '../../store/RoutineCartContext';
 import { ExerciseMedia } from '../../design-system/biomechanics/ExerciseMedia';
+import { resolveAssetUrl } from '../../core/utils/assets';
 import { IconCheck } from '../../design-system/primitives';
 import { audioEngine } from '../../core/audio/audioEngine';
 
@@ -68,7 +69,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = React.memo(
             exerciseId={exercise.id}
             name={exercise.name}
             muscleGroup={exercise.muscleGroup}
-            imageUrl={exercise.hdImage || exercise.image || exercise.stills?.[0] || null}
+            imageUrl={resolveAssetUrl(exercise.hdImage || exercise.image || exercise.stills?.[0] || '')}
           />
         </div>
         <div className="catalog-card-gradient" />
@@ -415,7 +416,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                   exerciseId={selectedEx.id}
                   name={selectedEx.name}
                   muscleGroup={selectedEx.muscleGroup}
-                  imageUrl={selectedEx.hdImage || selectedEx.image || selectedEx.stills?.[0] || null}
+                  imageUrl={resolveAssetUrl(selectedEx.hdImage || selectedEx.image || selectedEx.stills?.[0] || '')}
                   videoUrl={selectedEx.videoUrl || selectedEx.mediaUrl}
                   preferVideo={true}
                 />

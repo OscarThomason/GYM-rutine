@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { findCatalogExercise } from '../../core/storage/storage';
+import { resolveAssetUrl } from '../../core/utils/assets';
 
 interface ExerciseMediaProps {
   exerciseId?: string;
@@ -11,9 +12,13 @@ interface ExerciseMediaProps {
   className?: string;
 }
 
+function isBlockedExternalHost(url?: string | null): boolean {
+  return Boolean(url && url.includes('api.smartworkout.app'));
+}
+
 // Componente resiliente para ejercicios individuales:
-// Resuelve la cadena completa de URLs reales de exercises.json con referrerPolicy="no-referrer"
-// y solo muestra el respaldo de mancuerna si todas las URLs fallan realmente.
+// Resuelve siempre URLs normalizadas con resolveAssetUrl + referrerPolicy="no-referrer",
+// reproduce animación por fotogramas (0.jpg <-> 1.jpg) en vista de detalle y solo cae a la mancuerna si todo falla.
 export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
   ({
     exerciseId,
@@ -26,8 +31,8 @@ export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
   }) => {
     const [videoFailed, setVideoFailed] = useState(false);
     const [imgCandidateIdx, setImgCandidateIdx] = useState(0);
+    const [frameIdx, setFrameIdx] = useState(0);
 
-    // Buscar el registro del catálogo para tener stills/hdImage/videoUrl de respaldo
     const resolvedCatalog = useMemo(() => {
       return (
         (exerciseId ? findCatalogExercise(exerciseId, muscleGroup) : undefined) ||
@@ -36,33 +41,66 @@ export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
       );
     }, [exerciseId, name, muscleGroup]);
 
-    // Lista deduplicada de candidatos de imagen (imageUrl -> hdImage -> image -> stills[])
+    // Lista ordenada y deduplicada de candidatos de imagen (descartando URLs bloqueadas antiguas de localStorage)
     const imageCandidates = useMemo(() => {
+      const safePropUrl = isBlockedExternalHost(imageUrl) ? null : imageUrl;
       const raw = [
-        imageUrl,
+        safePropUrl,
         resolvedCatalog?.hdImage,
         resolvedCatalog?.image,
         ...(resolvedCatalog?.stills || []),
       ];
       const unique: string[] = [];
       for (const candidate of raw) {
-        if (typeof candidate === 'string' && candidate.trim().length > 0 && !unique.includes(candidate)) {
-          unique.push(candidate);
+        if (
+          typeof candidate === 'string' &&
+          candidate.trim().length > 0 &&
+          !isBlockedExternalHost(candidate)
+        ) {
+          const resolved = resolveAssetUrl(candidate);
+          if (resolved && !unique.includes(resolved)) {
+            unique.push(resolved);
+          }
         }
       }
       return unique;
     }, [imageUrl, resolvedCatalog]);
 
-    const finalVideoUrl = videoUrl || resolvedCatalog?.videoUrl || resolvedCatalog?.mediaUrl || null;
+    // Fotogramas animados (inicio <-> contracción) para la vista de detalle
+    const animatedFrames = useMemo(() => {
+      const stills = (resolvedCatalog?.stills || [])
+        .filter((u) => Boolean(u) && !isBlockedExternalHost(u))
+        .map((u) => resolveAssetUrl(u))
+        .filter(Boolean);
+      return stills.length >= 2 ? stills : [];
+    }, [resolvedCatalog]);
+
+    const rawVideo = isBlockedExternalHost(videoUrl)
+      ? null
+      : videoUrl || resolvedCatalog?.videoUrl || resolvedCatalog?.mediaUrl || null;
+    const finalVideoUrl = rawVideo && !isBlockedExternalHost(rawVideo) ? resolveAssetUrl(rawVideo) : null;
     const candidatesKey = imageCandidates.join('|');
 
-    // Reiniciar estado de error cada vez que cambia el ejercicio, filtro o fuente de imagen/video
     useEffect(() => {
       setImgCandidateIdx(0);
       setVideoFailed(false);
+      setFrameIdx(0);
     }, [exerciseId, name, candidatesKey, finalVideoUrl]);
 
-    const currentImageUrl = imageCandidates[imgCandidateIdx] || null;
+    // En vista de detalle (preferVideo=true), si no hay mp4 pero sí 2 fotogramas, alternarlos como animación fluida
+    useEffect(() => {
+      if (!preferVideo || animatedFrames.length < 2 || finalVideoUrl) return;
+      const timer = window.setInterval(() => {
+        setFrameIdx((prev) => (prev + 1) % animatedFrames.length);
+      }, 950);
+      return () => window.clearInterval(timer);
+    }, [preferVideo, animatedFrames.length, finalVideoUrl]);
+
+    const currentImageUrl =
+      preferVideo && animatedFrames.length >= 2 && imgCandidateIdx === 0
+        ? animatedFrames[frameIdx % animatedFrames.length]
+        : imageCandidates[imgCandidateIdx] || null;
+
     const isVideoValid =
       !videoFailed && preferVideo && finalVideoUrl && /\.(mp4|webm)(\?.*)?$/i.test(finalVideoUrl);
 
@@ -98,7 +136,7 @@ export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
     if (currentImageUrl) {
       return (
         <img
-          key={currentImageUrl}
+          key={preferVideo && animatedFrames.length >= 2 ? animatedFrames[0] : currentImageUrl}
           src={currentImageUrl}
           alt={name}
           loading="lazy"

@@ -19,6 +19,7 @@ import {
 } from '../../design-system/primitives';
 import { audioEngine } from '../../core/audio/audioEngine';
 import { compressImageFile, getInitials } from '../../core/storage/imageUtils';
+import { resolveAssetUrl } from '../../core/utils/assets';
 
 const MEASUREMENT_FIELDS: Array<{ key: keyof BodyMeasurements; label: string }> = [
   { key: 'shoulders', label: 'Hombros (cm)' },
@@ -246,7 +247,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onOpenRoutine }) => {
       <section className="profile-hero-shell">
         <div className="profile-cover-banner">
           <img
-            src={draft.coverUrl || './muscles/pull.jpg'}
+            src={resolveAssetUrl(draft.coverUrl || 'muscles/pull.jpg')}
             alt="Portada del atleta"
             className={`profile-cover-img ${draft.coverUrl ? 'custom' : 'default'}`}
           />

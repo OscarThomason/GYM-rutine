@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import type { BodyMeasurements } from '../../core/types';
+import { resolveAssetUrl } from '../../core/utils/assets';
 
 export type MuscleZoneKey =
   | 'pecho'
@@ -165,6 +166,7 @@ export const FullBodyAnatomyMap: React.FC<FullBodyAnatomyMapProps> = React.memo(
 
     const hasHighlights = highlightedKeys.length > 0;
     const isMeasurements = mode === 'measurements';
+    const fullBodyMapSrc = resolveAssetUrl('muscles/full-body-map.png');
 
     return (
       <div
@@ -175,7 +177,7 @@ export const FullBodyAnatomyMap: React.FC<FullBodyAnatomyMapProps> = React.memo(
         {/* En modo heatmap se usa img base + svg superpuesto en 764×1024 */}
         {!isMeasurements && (
           <img
-            src="./muscles/full-body-map.png"
+            src={fullBodyMapSrc}
             alt="Mapa anatómico corporal frontal y posterior"
             className="full-body-map-base"
             style={{
@@ -212,7 +214,7 @@ export const FullBodyAnatomyMap: React.FC<FullBodyAnatomyMapProps> = React.memo(
           {/* En modo measurements, renderizamos la base dentro del mismo SVG para alineación exacta con los márgenes de texto */}
           {isMeasurements && (
             <image
-              href="./muscles/full-body-map.png"
+              href={fullBodyMapSrc}
               x="0"
               y="0"
               width="764"
@@ -238,7 +240,7 @@ export const FullBodyAnatomyMap: React.FC<FullBodyAnatomyMapProps> = React.memo(
               }
             >
               <image
-                href="./muscles/full-body-map.png"
+                href={fullBodyMapSrc}
                 x="0"
                 y="0"
                 width="764"

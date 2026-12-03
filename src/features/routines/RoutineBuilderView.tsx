@@ -10,6 +10,7 @@ import { useRoutines } from '../../store/RoutineContext';
 import { catalogToRoutineExercise, createDefaultSets, createUid } from '../../core/storage/storage';
 import { CatalogView } from '../catalog/CatalogView';
 import { ExerciseMedia } from '../../design-system/biomechanics/ExerciseMedia';
+import { resolveAssetUrl } from '../../core/utils/assets';
 import { FullBodyAnatomyMap } from '../../design-system/biomechanics/FullBodyAnatomyMap';
 import { Button3D, HairlineInput, IconGrip } from '../../design-system/primitives';
 import { audioEngine } from '../../core/audio/audioEngine';
@@ -275,7 +276,7 @@ export const RoutineBuilderView: React.FC<RoutineBuilderViewProps> = ({
         <div className="auto-focus-preview-visual">
           {focusAnalysis.mode === 'specific' && focusAnalysis.specificImage ? (
             <img
-              src={focusAnalysis.specificImage}
+              src={resolveAssetUrl(focusAnalysis.specificImage)}
               alt={focusAnalysis.label}
               className="specific-focus-img"
             />

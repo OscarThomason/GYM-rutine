@@ -97,7 +97,8 @@ export function findCatalogExercise(idOrName: string, muscleHint?: string): Cata
 }
 
 export function hydrateRoutineExerciseMedia(ex: RoutineExercise): { exercise: RoutineExercise; changed: boolean } {
-  const hasRealImage = Boolean(ex.image && ex.image.startsWith('http'));
+  const isBlockedSmartWorkout = Boolean(ex.image && ex.image.includes('api.smartworkout.app'));
+  const hasRealImage = Boolean(ex.image && ex.image.startsWith('http') && !isBlockedSmartWorkout);
   if (hasRealImage) {
     return { exercise: ex, changed: false };
   }
@@ -121,7 +122,7 @@ export function hydrateRoutineExerciseMedia(ex: RoutineExercise): { exercise: Ro
       ...ex,
       exerciseId: matched.id,
       image: resolvedImg,
-      videoUrl: ex.videoUrl || matched.videoUrl || null,
+      videoUrl: matched.videoUrl || null,
       detailUrl: ex.detailUrl || matched.detailUrl,
     },
   };

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { resolveAssetUrl } from '../../core/utils/assets';
 
 export interface AccordionItemData {
   id: string;
@@ -198,7 +199,7 @@ export const AccordionCarousel: React.FC<AccordionCarouselProps> = ({
                 item.image &&
                 !item.isActionSlide && (
                   <img
-                    src={item.image}
+                    src={resolveAssetUrl(item.image)}
                     alt={item.title}
                     loading="lazy"
                     decoding="async"
