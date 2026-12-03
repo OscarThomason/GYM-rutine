@@ -4826,3 +4826,310 @@ button:focus-visible {
 .accordion-slide-bg-node .anatomical-render-stage {
   background: transparent;
 }
+
+/* ==========================================================================
+   VISOR DE MOVIMIENTO DUAL-FRAME Y MOTOR BIOMECÁNICO SVG ARTICULADO
+   Ciclo 2.2s (1100ms por fase) — 60fps nativos CSS
+   ========================================================================== */
+.exercise-anim-player {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exercise-anim-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #050505;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.exercise-anim-player.detail-hero-player {
+  height: auto;
+}
+
+.exercise-anim-player.detail-hero-player .exercise-anim-stage {
+  aspect-ratio: 4 / 3.2;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+}
+
+.accordion-slide-bg-node .exercise-anim-stage {
+  background: transparent;
+}
+
+/* Pila Dual-Frame (fase-1 <-> fase-2 cada 1100ms) */
+.dual-frame-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.dual-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: lighten;
+  filter: contrast(1.08) brightness(1.04);
+  display: block;
+}
+
+.dual-frame-img.frame-1 {
+  opacity: 1;
+}
+
+.dual-frame-img.frame-2 {
+  opacity: 0;
+  transition: opacity 420ms ease-in-out;
+}
+
+.dual-frame-stack.phase-start .dual-frame-img.frame-2 {
+  opacity: 0;
+  animation: none;
+}
+
+.dual-frame-stack.phase-peak .dual-frame-img.frame-2 {
+  opacity: 1;
+  animation: none;
+}
+
+.dual-frame-stack.phase-auto .dual-frame-img.frame-2 {
+  animation: dualFramePulse 2.2s ease-in-out infinite;
+}
+
+@keyframes dualFramePulse {
+  0%, 34% {
+    opacity: 0;
+  }
+  50%, 84% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Motor SVG Biomecánico Articulado */
+.bio-rig-svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+}
+
+/* Control preciso de fase (AUTO / 01 INICIO / 02 EJECUCIÓN) */
+.bio-rig-svg.phase-start * {
+  animation-play-state: paused !important;
+  animation-delay: 0s !important;
+}
+
+.bio-rig-svg.phase-peak * {
+  animation-play-state: paused !important;
+  animation-delay: -1.1s !important;
+}
+
+.bio-fiber-pulse {
+  animation: bioFiberPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes bioFiberPulse {
+  0%, 100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 1. Press Horizontal */
+.bio-anim-press-arm {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: bioPressArm 2.2s ease-in-out infinite;
+}
+
+@keyframes bioPressArm {
+  0%, 100% {
+    transform: translateY(20px);
+  }
+  50% {
+    transform: translateY(-18px);
+  }
+}
+
+/* 2. Flexiones */
+.bio-anim-pushup-body {
+  transform-origin: 62px 222px;
+  animation: bioPushupBody 2.2s ease-in-out infinite;
+}
+
+@keyframes bioPushupBody {
+  0%, 100% {
+    transform: rotate(10deg);
+  }
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+
+/* 3. Press Vertical */
+.bio-anim-overhead {
+  animation: bioOverhead 2.2s ease-in-out infinite;
+}
+
+@keyframes bioOverhead {
+  0%, 100% {
+    transform: translateY(16px);
+  }
+  50% {
+    transform: translateY(-28px);
+  }
+}
+
+/* 4. Elevaciones Laterales */
+.bio-anim-lat-left {
+  transform-origin: 130px 96px;
+  animation: bioLatLeft 2.2s ease-in-out infinite;
+}
+
+@keyframes bioLatLeft {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(68deg);
+  }
+}
+
+.bio-anim-lat-right {
+  transform-origin: 190px 96px;
+  animation: bioLatRight 2.2s ease-in-out infinite;
+}
+
+@keyframes bioLatRight {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-68deg);
+  }
+}
+
+/* 5. Dominadas / Tracción Vertical */
+.bio-anim-pullup {
+  animation: bioPullup 2.2s ease-in-out infinite;
+}
+
+@keyframes bioPullup {
+  0%, 100% {
+    transform: translateY(18px);
+  }
+  50% {
+    transform: translateY(-24px);
+  }
+}
+
+/* 6. Remo / Tracción Horizontal */
+.bio-anim-row-arm {
+  transform-origin: 190px 108px;
+  animation: bioRowArm 2.2s ease-in-out infinite;
+}
+
+@keyframes bioRowArm {
+  0%, 100% {
+    transform: translate(0px, 8px) rotate(-4deg);
+  }
+  50% {
+    transform: translate(-18px, -28px) rotate(14deg);
+  }
+}
+
+/* 7. Curl de Bíceps */
+.bio-anim-curl-forearm {
+  transform-origin: 152px 146px;
+  animation: bioCurlForearm 2.2s ease-in-out infinite;
+}
+
+@keyframes bioCurlForearm {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-118deg);
+  }
+}
+
+/* 8. Extensión de Tríceps */
+.bio-anim-triceps-forearm {
+  transform-origin: 148px 144px;
+  animation: bioTricepsForearm 2.2s ease-in-out infinite;
+}
+
+@keyframes bioTricepsForearm {
+  0%, 100% {
+    transform: rotate(-28deg);
+  }
+  50% {
+    transform: rotate(42deg);
+  }
+}
+
+/* 9. Sentadilla / Dominante de Rodilla */
+.bio-anim-squat {
+  transform-origin: 158px 228px;
+  animation: bioSquat 2.2s ease-in-out infinite;
+}
+
+@keyframes bioSquat {
+  0%, 100% {
+    transform: translateY(-14px) scaleY(1.06);
+  }
+  50% {
+    transform: translateY(24px) scaleY(0.86);
+  }
+}
+
+/* 10. Peso Muerto / Bisagra de Cadera */
+.bio-anim-hinge {
+  transform-origin: 126px 140px;
+  animation: bioHinge 2.2s ease-in-out infinite;
+}
+
+@keyframes bioHinge {
+  0%, 100% {
+    transform: rotate(30deg);
+  }
+  50% {
+    transform: rotate(-14deg);
+  }
+}
+
+/* 11. Core / Crunch Abdominal */
+.bio-anim-crunch {
+  transform-origin: 164px 202px;
+  animation: bioCrunch 2.2s ease-in-out infinite;
+}
+
+@keyframes bioCrunch {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(36deg);
+  }
+}

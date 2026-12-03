@@ -5,6 +5,14 @@ export {
   type AnatomicalExerciseRenderProps,
 } from './AnatomicalExerciseRender';
 export {
+  ExerciseAnimationPlayer,
+  resolveDualFramePair,
+  resolveMotionPattern,
+  type AnimationPhaseMode,
+  type MotionPattern,
+  type ExerciseAnimationPlayerProps,
+} from './ExerciseAnimationPlayer';
+export {
   RoutinesNavIcon,
   CreateRoutineNavIcon,
   CatalogNavIcon,

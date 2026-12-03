@@ -6,8 +6,12 @@ import {
   summarizeExecutionSteps,
   summarizeKeyTip,
 } from '../../core/utils/exercisePresentation';
-import { AnatomicalExerciseRender, IconCheck } from '../../design-system/primitives';
-import { audioEngine } from '../../core/audio/audioEngine';
+import { FullBodyAnatomyMap } from '../../design-system/biomechanics/FullBodyAnatomyMap';
+import {
+  ExerciseAnimationPlayer,
+  IconCheck,
+  type AnimationPhaseMode,
+} from '../../design-system/primitives';
 
 export interface ExerciseDetailModalProps {
   exercise: CatalogExercise | null;
@@ -26,7 +30,7 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
   onAddToCart,
   onClose,
 }) => {
-  const [viewMode, setViewMode] = useState<'anatomy' | 'sculptural'>('anatomy');
+  const [phaseMode, setPhaseMode] = useState<AnimationPhaseMode>('auto');
 
   const visual = useMemo(
     () => (exercise ? getAnatomicalExerciseVisual(exercise) : null),
@@ -49,7 +53,7 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
   );
 
   useEffect(() => {
-    setViewMode('anatomy');
+    setPhaseMode('auto');
   }, [exercise?.id]);
 
   useEffect(() => {
@@ -119,55 +123,36 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
 
         {/* Cuerpo en 2 Columnas Limpias (Apilado vertical en móvil < 768px) */}
         <div className="exercise-detail-body">
-          {/* COLUMNA IZQUIERDA: Modelo Anatómico 3D Grande + Etiquetas de Músculos Trabajados */}
+          {/* COLUMNA IZQUIERDA: Visor de Movimiento Dual-Frame / SVG + Mapa Muscular */}
           <div className="exercise-detail-left">
-            <div className="exercise-detail-viewer exercise-detail-viewer-anatomy">
-              <AnatomicalExerciseRender
-                exerciseId={exercise.id}
-                name={exercise.name}
-                muscleGroup={exercise.muscleGroup}
-                muscles={exercise.muscles}
-                equipment={exercise.equipment}
-                viewMode={viewMode}
-                showTechBadge={true}
-              />
-            </div>
+            <ExerciseAnimationPlayer
+              exerciseId={exercise.id}
+              name={exercise.name}
+              muscleGroup={exercise.muscleGroup}
+              muscles={exercise.muscles}
+              equipment={exercise.equipment}
+              phaseMode={phaseMode}
+              onPhaseModeChange={setPhaseMode}
+              showControls={true}
+              showTechBadge={true}
+              className="detail-hero-player"
+            />
 
-            {/* Selector minimalista entre Mapa Activo (Primario + Secundario) y Render 3D Esculpido */}
-            <div className="exercise-phase-selector two-cols" role="tablist" aria-label="Vista anatómica">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === 'anatomy'}
-                className={`exercise-phase-btn ${viewMode === 'anatomy' ? 'active' : ''}`}
-                onClick={() => {
-                  audioEngine.play('click');
-                  setViewMode('anatomy');
-                }}
-              >
-                01 MAPA ACTIVO
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === 'sculptural'}
-                className={`exercise-phase-btn ${viewMode === 'sculptural' ? 'active' : ''}`}
-                onClick={() => {
-                  audioEngine.play('click');
-                  setViewMode('sculptural');
-                }}
-              >
-                02 RENDER 3D
-              </button>
-            </div>
+            {/* Panel "Músculos Trabajados" (Mini Mapa Anatómico Primario + Secundario) */}
+            <div className="exercise-muscles-panel">
+              <div className="exercise-muscles-map-col">
+                <FullBodyAnatomyMap
+                  mode="heatmap"
+                  musclesWorked={visual.musclesMap}
+                  brighter={true}
+                />
+              </div>
 
-            {/* Leyenda de Músculos Trabajados (Primario #FFFFFF + Secundarios gris luminoso) */}
-            <div className="exercise-muscles-legend-card">
-              <span className="section-kicker" style={{ marginBottom: 10 }}>
-                MÚSCULOS TRABAJADOS
-              </span>
+              <div className="exercise-muscles-info-col">
+                <span className="section-kicker" style={{ marginBottom: 8 }}>
+                  MÚSCULOS TRABAJADOS
+                </span>
 
-              <div className="exercise-muscles-legend-rows">
                 <div className="exercise-muscle-group-block">
                   <span className="exercise-muscle-tier-label">
                     <span className="muscle-dot-primary" /> PRIMARIO

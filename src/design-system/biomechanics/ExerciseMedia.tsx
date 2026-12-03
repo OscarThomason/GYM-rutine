@@ -1,5 +1,5 @@
 import React from 'react';
-import { AnatomicalExerciseRender } from '../primitives/AnatomicalExerciseRender';
+import { ExerciseAnimationPlayer } from '../primitives/ExerciseAnimationPlayer';
 
 interface ExerciseMediaProps {
   exerciseId?: string;
@@ -16,7 +16,7 @@ interface ExerciseMediaProps {
 
 /**
  * Wrapper unificado de medios de ejercicio:
- * Utiliza exclusivamente nuestro modelo anatómico 3D monocromático (cero fotografías de personas).
+ * Utiliza el visor biomecánico animado Dual-Frame / SVG articulado (cero fotos de personas).
  */
 export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
   ({
@@ -29,13 +29,12 @@ export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
     className = '',
   }) => {
     return (
-      <AnatomicalExerciseRender
+      <ExerciseAnimationPlayer
         exerciseId={exerciseId}
         name={name}
         muscleGroup={muscleGroup}
         muscles={muscles}
         equipment={equipment}
-        viewMode="anatomy"
         compact={compact}
         className={className}
       />

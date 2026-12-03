@@ -9,7 +9,7 @@ import {
   type AccordionItemData,
 } from '../../design-system/primitives/AccordionCarousel';
 import {
-  AnatomicalExerciseRender,
+  ExerciseAnimationPlayer,
   IconPause,
   IconPencil,
   IconPlay,
@@ -155,13 +155,12 @@ export const RoutineDetailView: React.FC<RoutineDetailViewProps> = ({
         subtitle: `${exA.muscleGroup} · ${exA.equipment}`,
         image: null,
         backgroundNode: (
-          <AnatomicalExerciseRender
+          <ExerciseAnimationPlayer
             exerciseId={exA.exerciseId}
             name={exA.name}
             muscleGroup={exA.muscleGroup}
             muscles={exA.primaryMuscles}
             equipment={exA.equipment}
-            viewMode="anatomy"
           />
         ),
         imageMode: 'anatomy',

@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import type { CatalogExercise } from '../../core/types';
 import { useRoutines } from '../../store/RoutineContext';
 import { useRoutineCart } from '../../store/RoutineCartContext';
-import { AnatomicalExerciseRender, IconCheck } from '../../design-system/primitives';
+import { ExerciseAnimationPlayer, IconCheck } from '../../design-system/primitives';
 import { ExerciseDetailModal } from './ExerciseDetailModal';
 import { audioEngine } from '../../core/audio/audioEngine';
 
@@ -64,13 +64,12 @@ const ExerciseCard: React.FC<ExerciseCardProps> = React.memo(
         }}
       >
         <div className="catalog-card-media-layer">
-          <AnatomicalExerciseRender
+          <ExerciseAnimationPlayer
             exerciseId={exercise.id}
             name={exercise.name}
             muscleGroup={exercise.muscleGroup}
             muscles={exercise.muscles}
             equipment={exercise.equipment}
-            viewMode="anatomy"
           />
         </div>
         <div className="catalog-card-gradient" />
