@@ -93,6 +93,33 @@ const DUAL_FRAME_SLUGS: Array<{
       (muscleNorm.includes('pecho') && /cruce/.test(nameNorm) && /alto/.test(nameNorm)),
   },
   {
+    slug: 'cruce-polea-medio',
+    match: (idNorm, nameNorm, muscleNorm) =>
+      idNorm === 'cruce-de-polea-medio' ||
+      idNorm === 'cruce-polea-medio' ||
+      (muscleNorm.includes('pecho') && /cruce/.test(nameNorm) && /medio/.test(nameNorm)),
+  },
+  {
+    slug: 'press-inclinado-convergente',
+    match: (idNorm, nameNorm, muscleNorm) =>
+      idNorm === 'press-inclinado-convergente' ||
+      (muscleNorm.includes('pecho') && /inclinado/.test(nameNorm) && /convergente/.test(nameNorm)),
+  },
+  {
+    slug: 'press-pecho-convergente',
+    match: (idNorm, nameNorm, muscleNorm) =>
+      idNorm === 'press-de-pecho-convergente' ||
+      idNorm === 'press-pecho-convergente' ||
+      (muscleNorm.includes('pecho') && /convergente/.test(nameNorm) && !/inclinado/.test(nameNorm)),
+  },
+  {
+    slug: 'press-inclinado-multipower',
+    match: (idNorm, nameNorm, muscleNorm) =>
+      idNorm === 'press-inclinado-en-multipower' ||
+      idNorm === 'press-inclinado-multipower' ||
+      (muscleNorm.includes('pecho') && /inclinado/.test(nameNorm) && /multipower|smith/.test(nameNorm)),
+  },
+  {
     slug: 'press-mancuernas',
     match: (idNorm, nameNorm, muscleNorm, equipNorm) =>
       idNorm === 'press-mancuernas' ||

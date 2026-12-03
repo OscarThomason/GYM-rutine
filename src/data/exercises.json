@@ -338,13 +338,13 @@
     "equipments": [
       "Máquina"
     ],
-    "image": "muscles/push.jpg",
-    "hdImage": "muscles/push.jpg",
+    "image": "exercises/press-pecho-convergente-1.jpg",
+    "hdImage": "exercises/press-pecho-convergente-1.jpg",
     "videoUrl": null,
     "mediaUrl": null,
     "stills": [
-      "muscles/push.jpg",
-      "muscles/full-body-map.png"
+      "exercises/press-pecho-convergente-1.jpg",
+      "exercises/press-pecho-convergente-2.jpg"
     ],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/press-de-pecho-convergente",
     "description": "Empuja dos palancas independientes desde la mitad del pecho, sentado en una máquina convergente de discos. El que más trabaja es el pectoral, de la axila al esternón y sobre todo en su parte media; el tríceps remata cada repetición y la parte frontal del hombro echa una mano. Cada palanca lleva sus propios discos, así que el brazo débil no puede esconderse detrás del fuerte. Admite más carga que la máquina de placas con pasador, y su recorrido junta un poco las manos. Si una repetición no sale, las palancas se quedan en los topes y no necesitas ayudante.",
@@ -370,7 +370,9 @@
     ],
     "default_sets": 3,
     "default_reps": 10,
-    "default_rest": 60
+    "default_rest": 60,
+    "frame1": "exercises/press-pecho-convergente-1.jpg",
+    "frame2": "exercises/press-pecho-convergente-2.jpg"
   },
   {
     "id": "press-inclinado-en-multipower",
@@ -391,13 +393,13 @@
       "Máquina",
       "Multipower"
     ],
-    "image": "muscles/push.jpg",
-    "hdImage": "muscles/push.jpg",
+    "image": "exercises/press-inclinado-multipower-1.jpg",
+    "hdImage": "exercises/press-inclinado-multipower-1.jpg",
     "videoUrl": null,
     "mediaUrl": null,
     "stills": [
-      "muscles/push.jpg",
-      "muscles/full-body-map.png"
+      "exercises/press-inclinado-multipower-1.jpg",
+      "exercises/press-inclinado-multipower-2.jpg"
     ],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/press-inclinado-en-multipower",
     "description": "Acuéstate en un banco inclinado dentro de la máquina Smith, desengancha la barra sobre el pecho alto, bájala justo bajo las clavículas y súbela. El pecho alto es el que más trabaja, seguido de cerca por la parte media del pectoral, y el tríceps y el deltoides anterior ayudan a terminar el empuje. La barra guiada te ahorra el equilibrio, así que puedes apurar las últimas repeticiones con seguridad sin nadie que te asista. Por eso es un buen press principal para el pecho alto si entrenas sin compañero, o un segundo press después del inclinado con mancuernas.",
@@ -420,7 +422,9 @@
     ],
     "default_sets": 3,
     "default_reps": 10,
-    "default_rest": 60
+    "default_rest": 60,
+    "frame1": "exercises/press-inclinado-multipower-1.jpg",
+    "frame2": "exercises/press-inclinado-multipower-2.jpg"
   },
   {
     "id": "cruce-de-polea-medio",
@@ -440,13 +444,13 @@
     "equipments": [
       "Polea"
     ],
-    "image": "muscles/push.jpg",
-    "hdImage": "muscles/push.jpg",
+    "image": "exercises/cruce-polea-medio-1.jpg",
+    "hdImage": "exercises/cruce-polea-medio-1.jpg",
     "videoUrl": null,
     "mediaUrl": null,
     "stills": [
-      "muscles/push.jpg",
-      "muscles/full-body-map.png"
+      "exercises/cruce-polea-medio-1.jpg",
+      "exercises/cruce-polea-medio-2.jpg"
     ],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/cruce-de-polea-medio",
     "description": "Pon las dos poleas a la altura de los hombros y junta los agarres delante del pecho en un arco amplio, como en un abrazo, con los brazos un poco doblados. El esfuerzo se concentra en la zona media del pecho, con la zona baja muy cerca, y el serrato anterior, la parte alta del pecho y el deltoides anterior se reparten el resto. Las poleas tiran de lado, no hacia el suelo como las mancuernas en las aperturas, así que el pecho sigue cargado incluso cuando las manos se juntan. Le van mejor pesos moderados para 10-15 repeticiones, por eso suele ir después de los press pesados.",
@@ -471,7 +475,9 @@
     ],
     "default_sets": 3,
     "default_reps": 10,
-    "default_rest": 60
+    "default_rest": 60,
+    "frame1": "exercises/cruce-polea-medio-1.jpg",
+    "frame2": "exercises/cruce-polea-medio-2.jpg"
   },
   {
     "id": "flexiones",
@@ -541,13 +547,13 @@
     "equipments": [
       "Máquina"
     ],
-    "image": "muscles/push.jpg",
-    "hdImage": "muscles/push.jpg",
+    "image": "exercises/press-inclinado-convergente-1.jpg",
+    "hdImage": "exercises/press-inclinado-convergente-1.jpg",
     "videoUrl": null,
     "mediaUrl": null,
     "stills": [
-      "muscles/push.jpg",
-      "muscles/full-body-map.png"
+      "exercises/press-inclinado-convergente-1.jpg",
+      "exercises/press-inclinado-convergente-2.jpg"
     ],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/press-inclinado-convergente",
     "description": "Siéntate en la máquina de press inclinado con discos, con la espalda apoyada, y empuja las asas arriba y al frente hasta casi estirar los brazos. Lo que más trabaja es la parte alta del pecho, seguida muy de cerca de la zona media; el deltoides anterior y el tríceps empujan a la vez, y la parte baja del pecho y el deltoides lateral suman un poco. Cada asa se mueve en su propia palanca con sus propios discos, así que el brazo fuerte no puede compensar al débil, y el recorrido fijo te permite acercarte al fallo sin nadie que te asista. Úsalo para abrir un día de pecho o como segundo press.",
@@ -572,7 +578,9 @@
     ],
     "default_sets": 3,
     "default_reps": 10,
-    "default_rest": 60
+    "default_rest": 60,
+    "frame1": "exercises/press-inclinado-convergente-1.jpg",
+    "frame2": "exercises/press-inclinado-convergente-2.jpg"
   },
   {
     "id": "cruce-de-poleas-bajo",
