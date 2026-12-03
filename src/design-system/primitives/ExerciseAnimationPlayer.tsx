@@ -100,6 +100,19 @@ const DUAL_FRAME_SLUGS: Array<{
       (muscleNorm.includes('pecho') && /cruce/.test(nameNorm) && /medio/.test(nameNorm)),
   },
   {
+    slug: 'cruce-poleas-bajas',
+    match: (idNorm, nameNorm, muscleNorm) =>
+      idNorm === 'cruce-de-poleas-bajo' ||
+      idNorm === 'cruce-poleas-bajas' ||
+      (muscleNorm.includes('pecho') && /cruce/.test(nameNorm) && /bajo|abajo/.test(nameNorm)),
+  },
+  {
+    slug: 'flexiones',
+    match: (idNorm, nameNorm, muscleNorm) =>
+      idNorm === 'flexiones' ||
+      (muscleNorm.includes('pecho') && nameNorm === 'flexiones'),
+  },
+  {
     slug: 'press-inclinado-convergente',
     match: (idNorm, nameNorm, muscleNorm) =>
       idNorm === 'press-inclinado-convergente' ||

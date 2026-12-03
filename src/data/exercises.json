@@ -497,13 +497,13 @@
     "equipments": [
       "Peso corporal"
     ],
-    "image": "muscles/push.jpg",
-    "hdImage": "muscles/push.jpg",
+    "image": "exercises/flexiones-1.jpg",
+    "hdImage": "exercises/flexiones-1.jpg",
     "videoUrl": null,
     "mediaUrl": null,
     "stills": [
-      "muscles/push.jpg",
-      "muscles/full-body-map.png"
+      "exercises/flexiones-1.jpg",
+      "exercises/flexiones-2.jpg"
     ],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/flexiones",
     "description": "En plancha sobre las puntas de los pies, baja el pecho casi hasta el suelo y empuja hasta estirar los brazos. Basta con un trozo de suelo. El pectoral hace la mayor parte del trabajo; el deltoides anterior ayuda a arrancar desde abajo y el tríceps remata el empuje. Abdomen, glúteos y piernas también trabajan, pero solo para que el cuerpo no se doble. En esta postura levantas unos dos tercios de tu peso corporal. Sirven para cualquier nivel: con las manos en un banco si empiezas, con un chaleco con peso cuando 20 repeticiones ya no te cuesten.",
@@ -527,7 +527,9 @@
     ],
     "default_sets": 3,
     "default_reps": 10,
-    "default_rest": 60
+    "default_rest": 60,
+    "frame1": "exercises/flexiones-1.jpg",
+    "frame2": "exercises/flexiones-2.jpg"
   },
   {
     "id": "press-inclinado-convergente",
@@ -600,13 +602,13 @@
     "equipments": [
       "Polea"
     ],
-    "image": "muscles/push.jpg",
-    "hdImage": "muscles/push.jpg",
+    "image": "exercises/cruce-poleas-bajas-1.jpg",
+    "hdImage": "exercises/cruce-poleas-bajas-1.jpg",
     "videoUrl": null,
     "mediaUrl": null,
     "stills": [
-      "muscles/push.jpg",
-      "muscles/full-body-map.png"
+      "exercises/cruce-poleas-bajas-1.jpg",
+      "exercises/cruce-poleas-bajas-2.jpg"
     ],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/cruce-de-poleas-bajo",
     "description": "En el cruce de poleas de abajo hacia arriba, lleva las manos de las caderas a la altura de los hombros en un arco. Bajo las clavículas y hacia el esternón trabaja sobre todo la parte alta del pecho; el deltoides anterior y el serrato anterior ayudan. Muchos hacen las aperturas en polea baja pensando en el pecho bajo, pero es al revés: subir de abajo hacia arriba carga la parte alta. Para el pecho bajo, usa el cruce de poleas alto. La polea tira hasta arriba, donde las mancuernas casi no pesan, y con poco peso cierra bien el día de pecho tras el press inclinado.",
@@ -632,7 +634,9 @@
     ],
     "default_sets": 3,
     "default_reps": 10,
-    "default_rest": 60
+    "default_rest": 60,
+    "frame1": "exercises/cruce-poleas-bajas-1.jpg",
+    "frame2": "exercises/cruce-poleas-bajas-2.jpg"
   },
   {
     "id": "apertura-de-pecho-con-mancuernas",
