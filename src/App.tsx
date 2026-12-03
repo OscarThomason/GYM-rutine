@@ -190,7 +190,7 @@ export const App: React.FC = () => {
         </div>
       </header>
 
-      <main className="app-shell-main">
+      <main className={`app-shell-main ${isSessionRunning ? 'has-active-session' : ''}`}>
         {view === 'routines' && (
           <RoutinesGridView
             onOpenRoutine={openRoutine}

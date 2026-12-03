@@ -59,11 +59,14 @@ body,
 #root {
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-display);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
 }
 
@@ -84,6 +87,7 @@ button {
   background: none;
   border: none;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 input:focus,
@@ -3585,33 +3589,623 @@ button:focus-visible {
   gap: 16px;
 }
 
-@media (max-width: 640px) {
-  .profile-section-card {
-    padding: 18px;
-  }
-  .profile-routine-toggle-row {
-    flex-wrap: wrap;
-  }
-  .profile-routine-toggle-vis {
-    width: 100%;
-    justify-content: flex-end;
+/* Layouts responsivos dedicados para Historia (reemplazan grids inline) */
+.history-goal-prompt-banner {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.history-workspace-layout {
+  display: grid;
+  grid-template-columns: minmax(330px, 460px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* ==========================================================================
+   SISTEMA RESPONSIVO GLOBAL PARA DISPOSITIVOS MÓVILES Y TÁCTILES
+   ========================================================================== */
+
+/* En pantallas táctiles, ocultar tooltips flotantes de hover para evitar bloqueos visuales */
+@media (hover: none) {
+  .arch-nav-icon-btn .arch-tooltip,
+  .routine-circle-tooltip {
+    display: none !important;
   }
 }
 
-@media (max-width: 640px) {
-  .arch-header {
-    padding: 0 12px;
+@media (max-width: 960px) {
+  .history-workspace-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
   }
+
+  .history-goal-prompt-banner {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --header-height: 54px;
+  }
+
+  /* Header arquitectónico móvil: distribución fluida sin solapamientos */
+  .arch-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 max(10px, env(safe-area-inset-left, 0px)) 0 max(10px, env(safe-area-inset-right, 0px));
+  }
+
+  .arch-header-left {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .arch-logo-btn {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+
+  .gym-routine-logo.w-8.h-8,
+  .gym-routine-logo.gym-logo-header {
+    width: 26px;
+    height: 26px;
+  }
+
   .arch-icon-nav {
     padding-left: 8px;
     gap: 2px;
   }
-  .set-row {
-    grid-template-columns: 64px 1fr 1fr 1fr 40px;
-    padding: 10px 10px;
+
+  .arch-nav-icon-btn {
+    width: 34px;
+    height: 34px;
   }
-  .set-metric-input {
-    width: 56px;
+
+  .arch-header-right {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  /* Si hay sesión activa en móvil, barra fija limpia debajo del header */
+  .arch-header-center {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    z-index: 990;
+    pointer-events: none;
+  }
+
+  .arch-session-indicator {
+    pointer-events: auto;
+    width: 100%;
+    height: 34px;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 12px;
+    background: rgba(10, 10, 10, 0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-shell-main {
+    min-height: 100dvh;
+    padding-top: var(--header-height);
+  }
+
+  .app-shell-main.has-active-session {
+    padding-top: calc(var(--header-height) + 34px);
+  }
+
+  /* Carrusel Acordeón optimizado para móvil y gesto horizontal táctil */
+  .accordion-carousel-root {
+    gap: 10px;
+  }
+
+  .accordion-list {
+    height: calc(100dvh - 205px);
+    min-height: 440px;
+    max-height: 680px;
+    gap: 8px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .accordion-slide {
+    border-radius: 14px;
+  }
+
+  .accordion-slide.is-collapsed {
+    flex: 0 0 54px;
+    min-width: 54px;
+  }
+
+  .accordion-slide.is-collapsed:hover {
+    flex-basis: 54px;
+  }
+
+  .accordion-slide.is-action-slide {
+    flex: 0 0 54px;
+    min-width: 54px;
+  }
+
+  .accordion-slide.is-action-slide:hover {
+    flex-basis: 54px;
+  }
+
+  .accordion-slide.is-active {
+    flex: 0 0 calc(100vw - 32px);
+    min-width: min(300px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    scroll-snap-align: center;
+  }
+
+  .accordion-collapsed-inner {
+    padding: 14px 4px;
+  }
+
+  .accordion-vertical-title {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    max-height: 220px;
+  }
+
+  .accordion-collapsed-badge {
+    width: 36px;
+    height: 36px;
+    font-size: 10.5px;
+  }
+
+  .accordion-expanded-inner {
+    padding: 14px 14px;
+  }
+
+  .accordion-expanded-header {
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+
+  .accordion-expanded-title {
+    font-size: clamp(1.15rem, 5vw, 1.55rem);
+  }
+
+  .accordion-expanded-badge {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+
+  .accordion-expanded-body {
+    padding-top: 12px;
+    gap: 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Evitar auto-zoom en Safari iOS al enfocar campos de texto/número */
+  .hairline-input,
+  .cart-mini-input,
+  .profile-mini-bio-field input {
     font-size: 16px;
+  }
+
+  /* Lienzo principal y cabeceras de sección */
+  .editorial-container {
+    padding: 16px 12px calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .section-header-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: clamp(1.35rem, 6.2vw, 1.75rem);
+  }
+
+  .section-kicker {
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+  }
+
+  /* Carrusel Acordeón ancho móvil ajustado al padding 12px */
+  .accordion-list {
+    height: calc(100dvh - 190px);
+    min-height: 430px;
+  }
+
+  .accordion-slide.is-active {
+    flex: 0 0 calc(100vw - 24px);
+    min-width: min(296px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+  }
+
+  /* Controles circulares de rutina activa y dock de descanso */
+  .routine-controls-cluster {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .rest-timer-dock {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .rest-timer-value {
+    font-size: 20px;
+  }
+
+  /* ExerciseSetLogger: filas de series cómodas y sin desbordamiento */
+  .exercise-logger-header {
+    padding: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .exercise-logger-name {
+    font-size: 14.5px;
+  }
+
+  .set-row {
+    grid-template-columns: 42px repeat(3, minmax(0, 1fr)) 38px;
+    padding: 10px 8px;
+    gap: 4px;
+  }
+
+  .set-row-badge-zone {
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .set-number-pill {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .pr-badge {
+    font-size: 8px;
+    padding: 1px 4px;
+  }
+
+  .set-metric-input {
+    width: 100%;
+    max-width: 64px;
+    font-size: 17px;
+  }
+
+  .set-metric-unit {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+
+  .set-check-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Catálogo de ejercicios: 2 columnas compactas en móvil y filtros táctiles */
+  .catalog-fullpage {
+    padding: 16px 12px calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .catalog-grid-strict {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .catalog-card-strict {
+    min-height: 200px;
+    padding: 10px;
+  }
+
+  .catalog-card-media-layer {
+    padding: 28px 8px 54px;
+  }
+
+  .catalog-card-equip {
+    max-width: 72px;
+    font-size: 8px;
+  }
+
+  .catalog-card-name {
+    font-size: 12.5px;
+  }
+
+  .catalog-card-muscle {
+    font-size: 9px;
+  }
+
+  .filter-pills-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .filter-pills-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-pill {
+    flex-shrink: 0;
+    padding: 6px 10px;
+  }
+
+  /* Cápsula flotante del carrito respetando safe-area */
+  .cart-pill-compact {
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    padding: 9px 14px;
+  }
+
+  /* Historia: racha, calendario mensual de alto contraste y tarjetas diarias */
+  .history-streak-banner {
+    padding: 16px 14px;
+    gap: 14px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+
+  .streak-icon-orb {
+    width: 40px;
+    height: 40px;
+  }
+
+  .streak-main-value {
+    font-size: 1.05rem;
+  }
+
+  .streak-sub-value {
+    font-size: 10px;
+  }
+
+  .history-calendar-card {
+    padding: 14px 10px;
+    border-radius: 14px;
+  }
+
+  .calendar-week-row {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) 38px;
+    gap: 4px;
+  }
+
+  .calendar-day-cell {
+    font-size: 11.5px;
+    gap: 3px;
+    border-radius: 6px;
+  }
+
+  .calendar-week-goal-badge {
+    font-size: 8px;
+    letter-spacing: 0.02em;
+  }
+
+  .history-log-card {
+    padding: 16px 14px;
+    gap: 16px;
+    border-radius: 14px;
+  }
+
+  .history-log-map-box {
+    width: 150px;
+    height: 196px;
+  }
+
+  /* Perfil del atleta: portada, avatar, métricas, favoritas y mapa biométrico */
+  .profile-hero-shell {
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+
+  .profile-cover-banner {
+    height: 152px;
+  }
+
+  .profile-cover-actions {
+    top: 10px;
+    right: 10px;
+  }
+
+  .profile-cover-camera-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .profile-identity-stack {
+    padding: 0 14px 18px;
+  }
+
+  .profile-avatar-frame {
+    margin-top: -46px;
+    width: 92px;
+    height: 92px;
+    border-width: 3px;
+  }
+
+  .profile-avatar-initials {
+    font-size: 26px;
+  }
+
+  .profile-athlete-name {
+    font-size: 20px;
+  }
+
+  .profile-athlete-sub {
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .profile-metric-cell {
+    padding: 14px 8px;
+    gap: 4px;
+  }
+
+  .profile-metric-value {
+    font-size: 0.98rem;
+  }
+
+  .profile-metric-label {
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+
+  .profile-section-card {
+    padding: 16px 14px;
+    border-radius: 14px;
+  }
+
+  .profile-section-header {
+    margin-bottom: 16px;
+    gap: 12px;
+  }
+
+  .profile-fav-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .profile-segmented-tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .profile-tab-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 7px 10px;
+    font-size: 10.5px;
+  }
+
+  .profile-fav-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-routine-toggle-row {
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+
+  .profile-routine-toggle-vis {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .profile-map-stage-wrap {
+    padding: 10px 2px;
+  }
+
+  .full-body-map-stage.measurements-mode {
+    max-width: 100%;
+  }
+
+  .profile-measurements-panel {
+    padding: 16px 14px;
+    gap: 18px;
+  }
+
+  .profile-base-bio-grid {
+    gap: 12px;
+  }
+
+  .profile-measurements-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* Autenticación y Modales responsivos en pantallas pequeñas */
+  .auth-stage {
+    padding: 16px;
+    min-height: 100dvh;
+  }
+
+  .auth-card {
+    padding: 26px 20px;
+  }
+
+  .floating-detail-backdrop,
+  .modal-sheet-backdrop {
+    padding: 10px;
+  }
+
+  .floating-detail-sheet,
+  .cart-drawer-sheet,
+  .modal-sheet-window {
+    max-height: 92dvh;
+    border-radius: 14px;
+  }
+
+  .floating-detail-scroll,
+  .modal-sheet-body {
+    padding: 16px 14px 20px;
+    gap: 16px;
+  }
+
+  .modal-sheet-header {
+    padding: 14px 16px;
+  }
+}
+
+/* Ajuste fino para pantallas muy compactas (320px - 390px) */
+@media (max-width: 390px) {
+  .arch-header {
+    padding: 0 8px;
+  }
+
+  .arch-header-left {
+    gap: 6px;
+  }
+
+  .arch-icon-nav {
+    padding-left: 6px;
+    gap: 1px;
+  }
+
+  .arch-nav-icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .arch-nav-svg,
+  .arch-nav-svg.w-5.h-5 {
+    width: 17px;
+    height: 17px;
+  }
+
+  .calendar-week-row {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) 32px;
+    gap: 3px;
+  }
+
+  .calendar-day-cell {
+    font-size: 10.5px;
+  }
+
+  .set-row {
+    grid-template-columns: 36px repeat(3, minmax(0, 1fr)) 34px;
+    padding: 9px 6px;
+  }
+
+  .set-metric-input {
+    font-size: 15.5px;
   }
 }

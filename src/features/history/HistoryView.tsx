@@ -203,10 +203,7 @@ export const HistoryView: React.FC = () => {
 
       {/* 1. Sistema de Meta Semanal + Racha Activa (Gamificación Minimalista Monocromática) */}
       {savedGoal === null || editingGoal ? (
-        <div
-          className="history-streak-banner"
-          style={{ gridTemplateColumns: '1fr auto', alignItems: 'center' }}
-        >
+        <div className="history-streak-banner history-goal-prompt-banner">
           <div>
             <span className="section-kicker" style={{ marginBottom: 6 }}>
               PROPÓSITO SEMANAL
@@ -288,10 +285,7 @@ export const HistoryView: React.FC = () => {
       )}
 
       {/* 2. Calendario Alto Contraste + 3. Registros del Día con Mapa Escultórico */}
-      <div
-        className="routine-workspace-layout"
-        style={{ gridTemplateColumns: 'minmax(330px, 460px) minmax(0, 1fr)' }}
-      >
+      <div className="history-workspace-layout">
         {/* Calendario Mensual */}
         <div className="history-calendar-card">
           <div
