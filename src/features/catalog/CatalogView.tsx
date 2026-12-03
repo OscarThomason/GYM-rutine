@@ -3,6 +3,7 @@ import type { CatalogExercise } from '../../core/types';
 import { useRoutines } from '../../store/RoutineContext';
 import { useRoutineCart } from '../../store/RoutineCartContext';
 import { ExerciseMedia } from '../../design-system/biomechanics/ExerciseMedia';
+import { ExerciseDetailModal } from './ExerciseDetailModal';
 import { resolveAssetUrl } from '../../core/utils/assets';
 import { IconCheck } from '../../design-system/primitives';
 import { audioEngine } from '../../core/audio/audioEngine';
@@ -342,164 +343,15 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       )}
 
       {/* Lámina Flotante Orgánica de Detalle (Sin recuadros cuadrados, sin <select>, sin vista vectorial) */}
-      {selectedEx && (
-        <div
-          className="floating-detail-backdrop"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedEx(null);
-          }}
-        >
-          <div className="floating-detail-sheet">
-            <div className="floating-detail-scroll">
-              {/* Cabecera respirada con botón + directo al carrito */}
-              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
-                <div style={{ minWidth: 0 }}>
-                  <span className="section-kicker" style={{ marginBottom: 6 }}>
-                    {selectedEx.muscleGroup.toUpperCase()} • {selectedEx.equipment.toUpperCase()}
-                    {selectedEx.englishName ? ` • ${selectedEx.englishName}` : ''}
-                  </span>
-                  <h2
-                    style={{
-                      fontSize: 26,
-                      fontWeight: 600,
-                      letterSpacing: '-0.025em',
-                      color: '#FFFFFF',
-                      lineHeight: 1.15,
-                    }}
-                  >
-                    {selectedEx.name}
-                  </h2>
-
-                  {/* Indicador condicional: solo aparece si el ejercicio ya está en uso en 1+ rutinas */}
-                  {routinesUsingSelected.length > 0 && (
-                    <div className="in-use-line">
-                      <span>En uso:</span>
-                      <strong>{routinesUsingSelected.join(' · ')}</strong>
-                    </div>
-                  )}
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-                  <button
-                    type="button"
-                    className={`btn-cart-plus ${
-                      justAddedId === selectedEx.id || selectedCountInCart > 0 ? 'in-cart' : ''
-                    }`}
-                    style={{ width: 38, height: 38, fontSize: 18 }}
-                    title="Añadir a la bandeja de rutina"
-                    aria-label="Añadir a la bandeja de rutina"
-                    onClick={() => handleAddToCart(selectedEx)}
-                  >
-                    {justAddedId === selectedEx.id ? <IconCheck size={16} /> : '+'}
-                    {selectedCountInCart > 0 && justAddedId !== selectedEx.id && (
-                      <span className="btn-cart-plus-badge">{selectedCountInCart}</span>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedEx(null)}
-                    aria-label="Cerrar detalle"
-                    className="logger-icon-btn"
-                  >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <line x1="18" y1="6" x2="6" y2="18" />
-                      <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              {/* Ilustración / Animación HD integrada limpiamente sin bordes rígidos */}
-              <div className="floating-detail-media">
-                <ExerciseMedia
-                  exerciseId={selectedEx.id}
-                  name={selectedEx.name}
-                  muscleGroup={selectedEx.muscleGroup}
-                  imageUrl={resolveAssetUrl(selectedEx.hdImage || selectedEx.image || selectedEx.stills?.[0] || '')}
-                  videoUrl={selectedEx.videoUrl || selectedEx.mediaUrl}
-                  preferVideo={true}
-                />
-              </div>
-
-              {selectedEx.description && (
-                <div>
-                  <span className="section-kicker">DESCRIPCIÓN</span>
-                  <p style={{ fontSize: 14, lineHeight: 1.65, color: '#D4D4D8' }}>
-                    {selectedEx.description}
-                  </p>
-                </div>
-              )}
-
-              {selectedEx.instructions && selectedEx.instructions.length > 0 && (
-                <div>
-                  <span className="section-kicker">EJECUCIÓN</span>
-                  <ol
-                    style={{
-                      paddingLeft: 18,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 10,
-                      fontSize: 13.5,
-                      lineHeight: 1.6,
-                      color: '#F4F4F5',
-                    }}
-                  >
-                    {selectedEx.instructions.map((step, i) => (
-                      <li key={i}>{step}</li>
-                    ))}
-                  </ol>
-                </div>
-              )}
-
-              {/* Pie limpio con acción directa al carrito y enlace técnico opcional */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 16,
-                  flexWrap: 'wrap',
-                  paddingTop: 16,
-                  borderTop: '1px solid rgba(255,255,255,0.08)',
-                }}
-              >
-                {selectedEx.detailUrl ? (
-                  <a
-                    href={selectedEx.detailUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: 11,
-                      letterSpacing: '0.06em',
-                      color: '#A1A1AA',
-                      textDecoration: 'underline',
-                      textUnderlineOffset: 4,
-                    }}
-                  >
-                    Guía completa en SmartWorkout ↗
-                  </a>
-                ) : (
-                  <span />
-                )}
-
-                <button
-                  type="button"
-                  className="btn-cart-configure"
-                  onClick={() => handleAddToCart(selectedEx)}
-                >
-                  {justAddedId === selectedEx.id
-                    ? '✓ Añadido a la bandeja'
-                    : selectedCountInCart > 0
-                    ? `+ Añadir otra vez (${selectedCountInCart} en bandeja)`
-                    : '+ Añadir a la bandeja'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Modal Editorial de Detalle del Ejercicio (2 Columnas: Visual + Mapa Muscular / Guía Ejecutiva) */}
+      <ExerciseDetailModal
+        exercise={selectedEx}
+        routinesUsing={routinesUsingSelected}
+        countInCart={selectedCountInCart}
+        justAdded={Boolean(selectedEx && justAddedId === selectedEx.id)}
+        onAddToCart={handleAddToCart}
+        onClose={() => setSelectedEx(null)}
+      />
     </div>
   );
 };

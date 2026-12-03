@@ -4335,3 +4335,392 @@ button:focus-visible {
     font-size: 15.5px;
   }
 }
+
+/* ==========================================================================
+   MODAL EDITORIAL DE DETALLE DE EJERCICIO (2 COLUMNAS: VISUAL + GUÍA EJECUTIVA)
+   ========================================================================== */
+.exercise-detail-modal {
+  width: 100%;
+  max-width: 920px;
+  max-height: 90dvh;
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.94);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.exercise-detail-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 26px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.exercise-detail-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.exercise-detail-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.exercise-detail-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 22px 26px;
+  display: grid;
+  grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.exercise-detail-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.exercise-detail-viewer {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #050505;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.exercise-detail-viewer-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: grayscale(100%) contrast(1.18) brightness(0.95);
+  mix-blend-mode: lighten;
+}
+
+.exercise-detail-viewer-img.sculptural {
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.22) brightness(0.92);
+}
+
+.exercise-detail-phase-tag {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 9px;
+  border-radius: 9999px;
+  background: rgba(5, 5, 5, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #ffffff;
+}
+
+.exercise-phase-selector {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  background: #050505;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+}
+
+.exercise-phase-btn {
+  padding: 7px 8px;
+  border-radius: 7px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #a1a1aa;
+  transition: all 140ms ease;
+}
+
+.exercise-phase-btn:hover {
+  color: #ffffff;
+}
+
+.exercise-phase-btn.active {
+  background: #ffffff;
+  color: #050505;
+  font-weight: 600;
+}
+
+.exercise-muscles-panel {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  background: #050505;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+}
+
+.exercise-muscles-map-col {
+  width: 124px;
+  height: 164px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.exercise-muscles-map-col .full-body-map-stage {
+  height: 100%;
+  width: auto;
+  background: transparent;
+}
+
+.exercise-muscles-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.exercise-muscle-group-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.exercise-muscle-tier-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #71717a;
+}
+
+.muscle-dot-primary {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+}
+
+.muscle-dot-secondary {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #71717a;
+}
+
+.exercise-muscle-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.exercise-muscle-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 9999px;
+}
+
+.exercise-muscle-chip.primary {
+  background: #ffffff;
+  color: #050505;
+  font-weight: 600;
+}
+
+.exercise-muscle-chip.secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #d4d4d8;
+}
+
+/* Columna Derecha: Guía Ejecutiva Sin Muros de Texto */
+.exercise-detail-right {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.exercise-biomech-summary {
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 2px solid #ffffff;
+  border-radius: 10px;
+}
+
+.exercise-biomech-line {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  color: #f4f4f5;
+  line-height: 1.45;
+}
+
+.exercise-steps-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.exercise-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exercise-step-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 13px 15px;
+  background: linear-gradient(180deg, #111111 0%, #090909 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  transition: border-color 140ms ease;
+}
+
+.exercise-step-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.exercise-step-num {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  min-width: 30px;
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+
+.exercise-step-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.exercise-step-phase {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a1a1aa;
+}
+
+.exercise-step-text {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 400;
+  color: #f4f4f5;
+  line-height: 1.42;
+}
+
+.exercise-key-tip {
+  padding: 12px 15px;
+  background: #070707;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+}
+
+.exercise-key-tip p {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #d4d4d8;
+  line-height: 1.5;
+}
+
+.exercise-detail-footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 26px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #080808;
+}
+
+.exercise-detail-footer-meta {
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: #a1a1aa;
+}
+
+@media (max-width: 768px) {
+  .exercise-detail-modal {
+    max-height: 92dvh;
+    border-radius: 14px;
+  }
+
+  .exercise-detail-header {
+    padding: 16px 16px 12px;
+  }
+
+  .exercise-detail-body {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .exercise-muscles-panel {
+    grid-template-columns: 104px minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .exercise-muscles-map-col {
+    width: 104px;
+    height: 138px;
+  }
+
+  .exercise-step-card {
+    padding: 11px 12px;
+    gap: 12px;
+  }
+
+  .exercise-step-num {
+    font-size: 19px;
+    min-width: 26px;
+  }
+
+  .exercise-detail-footer {
+    padding: 12px 16px;
+    justify-content: center;
+  }
+
+  .exercise-detail-footer .btn-cart-configure {
+    width: 100%;
+    text-align: center;
+  }
+}

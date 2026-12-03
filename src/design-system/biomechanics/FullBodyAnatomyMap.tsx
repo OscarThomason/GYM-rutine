@@ -153,6 +153,7 @@ export const FullBodyAnatomyMap: React.FC<FullBodyAnatomyMapProps> = React.memo(
   }) => {
     const uid = useId().replace(/:/g, '');
     const maskId = `muscleMask_${uid}`;
+    const secondaryMaskId = `muscleMaskSec_${uid}`;
     const blurId = `muscleBlur_${uid}`;
 
     const activeZones = resolveActiveZones(musclesWorked);
@@ -160,11 +161,19 @@ export const FullBodyAnatomyMap: React.FC<FullBodyAnatomyMapProps> = React.memo(
       ? MEASUREMENT_CALLOUTS.find((c) => c.key === activeMeasurementKey)?.zone || null
       : null;
 
-    const highlightedKeys = (Object.keys(MUSCLE_ZONE_PATHS) as MuscleZoneKey[]).filter((key) =>
-      mode === 'heatmap' ? activeZones[key] > 0 : activeMeasurementZone === key
+    const primaryKeys = (Object.keys(MUSCLE_ZONE_PATHS) as MuscleZoneKey[]).filter((key) =>
+      mode === 'heatmap' ? activeZones[key] >= 0.65 : activeMeasurementZone === key
     );
 
-    const hasHighlights = highlightedKeys.length > 0;
+    const secondaryKeys =
+      mode === 'heatmap'
+        ? (Object.keys(MUSCLE_ZONE_PATHS) as MuscleZoneKey[]).filter(
+            (key) => activeZones[key] > 0 && activeZones[key] < 0.65
+          )
+        : [];
+
+    const hasPrimaryHighlights = primaryKeys.length > 0;
+    const hasSecondaryHighlights = secondaryKeys.length > 0;
     const isMeasurements = mode === 'measurements';
     const fullBodyMapSrc = resolveAssetUrl('muscles/full-body-map.png');
 
@@ -202,9 +211,19 @@ export const FullBodyAnatomyMap: React.FC<FullBodyAnatomyMapProps> = React.memo(
             <mask id={maskId}>
               <rect x="0" y="0" width="764" height="1024" fill="black" />
               <g filter={`url(#${blurId})`}>
-                {highlightedKeys.map((zoneKey) =>
+                {primaryKeys.map((zoneKey) =>
                   MUSCLE_ZONE_PATHS[zoneKey].map((d, idx) => (
                     <path key={`${zoneKey}_m_${idx}`} d={d} fill="white" />
+                  ))
+                )}
+              </g>
+            </mask>
+            <mask id={secondaryMaskId}>
+              <rect x="0" y="0" width="764" height="1024" fill="black" />
+              <g filter={`url(#${blurId})`}>
+                {secondaryKeys.map((zoneKey) =>
+                  MUSCLE_ZONE_PATHS[zoneKey].map((d, idx) => (
+                    <path key={`${zoneKey}_ms_${idx}`} d={d} fill="white" />
                   ))
                 )}
               </g>
@@ -228,8 +247,35 @@ export const FullBodyAnatomyMap: React.FC<FullBodyAnatomyMapProps> = React.memo(
             />
           )}
 
-          {/* Solo las regiones musculares trabajadas o activas se revelan en blanco titanio brillante */}
-          {hasHighlights && (
+          {/* Músculos secundarios en gris luminoso suave */}
+          {hasSecondaryHighlights && (
+            <g
+              mask={`url(#${secondaryMaskId})`}
+              style={{ opacity: 0.52, mixBlendMode: 'lighten' }}
+            >
+              <image
+                href={fullBodyMapSrc}
+                x="0"
+                y="0"
+                width="764"
+                height="1024"
+                preserveAspectRatio="xMidYMid meet"
+                style={{ filter: 'brightness(1.12) contrast(1.12)' }}
+              />
+              {secondaryKeys.map((zoneKey) =>
+                MUSCLE_ZONE_PATHS[zoneKey].map((d, idx) => (
+                  <path
+                    key={`${zoneKey}_sec_glow_${idx}`}
+                    d={d}
+                    fill="rgba(212,212,216,0.16)"
+                  />
+                ))
+              )}
+            </g>
+          )}
+
+          {/* Músculos primarios revelados en blanco titanio brillante (#FFFFFF) */}
+          {hasPrimaryHighlights && (
             <g
               className="full-body-titanium-layer"
               mask={`url(#${maskId})`}
@@ -252,7 +298,7 @@ export const FullBodyAnatomyMap: React.FC<FullBodyAnatomyMapProps> = React.memo(
                     : 'brightness(1.36) contrast(1.24)',
                 }}
               />
-              {highlightedKeys.map((zoneKey) =>
+              {primaryKeys.map((zoneKey) =>
                 MUSCLE_ZONE_PATHS[zoneKey].map((d, idx) => (
                   <path
                     key={`${zoneKey}_glow_${idx}`}

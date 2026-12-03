@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { findCatalogExercise } from '../../core/storage/storage';
 import { resolveAssetUrl } from '../../core/utils/assets';
+import { getExerciseVisual } from '../../core/utils/exercisePresentation';
+import { FullBodyAnatomyMap } from './FullBodyAnatomyMap';
 
 interface ExerciseMediaProps {
   exerciseId?: string;
@@ -17,8 +19,9 @@ function isBlockedExternalHost(url?: string | null): boolean {
 }
 
 // Componente resiliente para ejercicios individuales:
-// Resuelve siempre URLs normalizadas con resolveAssetUrl + referrerPolicy="no-referrer",
-// reproduce animación por fotogramas (0.jpg <-> 1.jpg) en vista de detalle y solo cae a la mancuerna si todo falla.
+// Resuelve URLs normalizadas con resolveAssetUrl + referrerPolicy="no-referrer",
+// reproduce animación por fotogramas (0.jpg <-> 1.jpg) en vista de detalle
+// y cae a la vista anatómica escultórica monocromática si falla toda fuente externa.
 export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
   ({
     exerciseId,
@@ -41,39 +44,25 @@ export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
       );
     }, [exerciseId, name, muscleGroup]);
 
-    // Lista ordenada y deduplicada de candidatos de imagen (descartando URLs bloqueadas antiguas de localStorage)
-    const imageCandidates = useMemo(() => {
-      const safePropUrl = isBlockedExternalHost(imageUrl) ? null : imageUrl;
-      const raw = [
-        safePropUrl,
-        resolvedCatalog?.hdImage,
-        resolvedCatalog?.image,
-        ...(resolvedCatalog?.stills || []),
-      ];
-      const unique: string[] = [];
-      for (const candidate of raw) {
-        if (
-          typeof candidate === 'string' &&
-          candidate.trim().length > 0 &&
-          !isBlockedExternalHost(candidate)
-        ) {
-          const resolved = resolveAssetUrl(candidate);
-          if (resolved && !unique.includes(resolved)) {
-            unique.push(resolved);
-          }
-        }
-      }
-      return unique;
-    }, [imageUrl, resolvedCatalog]);
+    const visual = useMemo(
+      () =>
+        getExerciseVisual({
+          id: resolvedCatalog?.id || exerciseId || name,
+          name: resolvedCatalog?.name || name,
+          muscleGroup: resolvedCatalog?.muscleGroup || muscleGroup || 'Pecho',
+          muscles: resolvedCatalog?.muscles || [],
+          primaryMuscles: resolvedCatalog?.primaryMuscles,
+          image:
+            (isBlockedExternalHost(imageUrl) ? resolvedCatalog?.image : imageUrl || resolvedCatalog?.image) ??
+            null,
+          hdImage: resolvedCatalog?.hdImage,
+          stills: resolvedCatalog?.stills,
+        }),
+      [resolvedCatalog, exerciseId, name, muscleGroup, imageUrl]
+    );
 
-    // Fotogramas animados (inicio <-> contracción) para la vista de detalle
-    const animatedFrames = useMemo(() => {
-      const stills = (resolvedCatalog?.stills || [])
-        .filter((u) => Boolean(u) && !isBlockedExternalHost(u))
-        .map((u) => resolveAssetUrl(u))
-        .filter(Boolean);
-      return stills.length >= 2 ? stills : [];
-    }, [resolvedCatalog]);
+    const imageCandidates = visual.frames;
+    const animatedFrames = imageCandidates.length >= 2 ? imageCandidates : [];
 
     const rawVideo = isBlockedExternalHost(videoUrl)
       ? null
@@ -87,7 +76,6 @@ export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
       setFrameIdx(0);
     }, [exerciseId, name, candidatesKey, finalVideoUrl]);
 
-    // En vista de detalle (preferVideo=true), si no hay mp4 pero sí 2 fotogramas, alternarlos como animación fluida
     useEffect(() => {
       if (!preferVideo || animatedFrames.length < 2 || finalVideoUrl) return;
       const timer = window.setInterval(() => {
@@ -154,26 +142,27 @@ export const ExerciseMedia: React.FC<ExerciseMediaProps> = React.memo(
       );
     }
 
-    // Respaldo arquitectónico minimalista únicamente si todas las URLs externas fallan
+    // Respaldo escultórico anatómico 3D iluminando el grupo muscular exacto del ejercicio (100% GitHub-safe)
     return (
       <div
         className={className}
         style={{
           width: '100%',
           height: '100%',
-          background: '#080808',
+          background: '#050505',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: 'rgba(255, 255, 255, 0.2)',
+          padding: 6,
         }}
         aria-label={name}
       >
-        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <path d="M8 11V21M24 11V21M8 16H24" />
-          <rect x="4" y="13" width="4" height="6" />
-          <rect x="24" y="13" width="4" height="6" />
-        </svg>
+        <FullBodyAnatomyMap
+          mode="heatmap"
+          musclesWorked={visual.musclesMap}
+          brighter={true}
+          compact={true}
+        />
       </div>
     );
   }
