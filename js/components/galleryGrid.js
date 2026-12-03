@@ -245,6 +245,7 @@ export class EditorialCollage {
     });
 
     this.resetCanvasPosition();
+
   }
 
   // Actualizar el índice del ejercicio activo en turno
@@ -318,11 +319,11 @@ export class EditorialCollage {
 
     // Arrastre con puntero (Pan & Drag)
     const onDown = (e) => {
-      if (e.target.closest('.editorial-floating-header') || 
-          e.target.closest('.routine-active-bar') || 
-          e.target.closest('.editorial-zoom-dock') ||
-          e.target.closest('.set-logger-modal') ||
-          e.target.closest('.modal-overlay')) {
+      if (e.target.closest('.editorial-floating-header') ||
+        e.target.closest('.routine-active-bar') ||
+        e.target.closest('.editorial-zoom-dock') ||
+        e.target.closest('.set-logger-modal') ||
+        e.target.closest('.modal-overlay')) {
         return;
       }
 

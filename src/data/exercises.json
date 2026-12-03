@@ -17,13 +17,13 @@
     "equipments": [
       "Mancuernas"
     ],
-    "image": "muscles/push.jpg",
-    "hdImage": "muscles/push.jpg",
+    "image": "exercises/press-inclinado-mancuernas-1.jpg",
+    "hdImage": "exercises/press-inclinado-mancuernas-1.jpg",
     "videoUrl": null,
     "mediaUrl": null,
     "stills": [
-      "muscles/push.jpg",
-      "muscles/full-body-map.png"
+      "exercises/press-inclinado-mancuernas-1.jpg",
+      "exercises/press-inclinado-mancuernas-2.jpg"
     ],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/press-inclinado-con-mancuernas",
     "description": "En un banco inclinado a 30-45°, empuja dos mancuernas desde la parte alta del pecho hasta estirar los brazos. La sensación se concentra justo bajo las clavículas, en el pectoral superior, y en el centro del pecho; los deltoides anteriores y los tríceps ayudan, el tríceps sobre todo al final del empuje. Con mancuernas bajas más que con barra, cada brazo carga su propio peso y, si una repetición se atasca, puedes dejarlas a los lados sin que nadie te asista. Suele ir como segundo press del día, después de un press plano, con mancuernas algo más ligeras.",
@@ -50,7 +50,9 @@
     ],
     "default_sets": 3,
     "default_reps": 10,
-    "default_rest": 60
+    "default_rest": 60,
+    "frame1": "exercises/press-inclinado-mancuernas-1.jpg",
+    "frame2": "exercises/press-inclinado-mancuernas-2.jpg"
   },
   {
     "id": "press-de-banca",
@@ -70,13 +72,13 @@
     "equipments": [
       "Barra"
     ],
-    "image": "muscles/push.jpg",
-    "hdImage": "muscles/push.jpg",
+    "image": "exercises/press-banca-barra-1.jpg",
+    "hdImage": "exercises/press-banca-barra-1.jpg",
     "videoUrl": null,
     "mediaUrl": null,
     "stills": [
-      "muscles/push.jpg",
-      "muscles/full-body-map.png"
+      "exercises/press-banca-barra-1.jpg",
+      "exercises/press-banca-barra-2.jpg"
     ],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/press-de-banca",
     "description": "Baja la barra a la parte baja del pecho, acostado en un banco plano, y empújala hasta estirar los brazos. Todo el pectoral trabaja, de la clavícula al borde inferior; el deltoides anterior ayuda a despegar la barra del pecho y el tríceps termina la extensión. Sirve tanto a quien empieza, con topes de seguridad o alguien que te asista, como al powerlifter, para quien es un levantamiento de competición. Con una sola barra mueves más peso que con mancuernas y progresas en saltos pequeños; si la barra fija te molesta en los hombros, elige mancuernas.",
@@ -101,7 +103,9 @@
     ],
     "default_sets": 3,
     "default_reps": 10,
-    "default_rest": 60
+    "default_rest": 60,
+    "frame1": "exercises/press-banca-barra-1.jpg",
+    "frame2": "exercises/press-banca-barra-2.jpg"
   },
   {
     "id": "aperturas-en-contractora-de-pecho",
@@ -121,13 +125,13 @@
     "equipments": [
       "Máquina"
     ],
-    "image": "muscles/push.jpg",
-    "hdImage": "muscles/push.jpg",
+    "image": "exercises/aperturas-contractora-pecho-1.jpg",
+    "hdImage": "exercises/aperturas-contractora-pecho-1.jpg",
     "videoUrl": null,
     "mediaUrl": null,
     "stills": [
-      "muscles/push.jpg",
-      "muscles/full-body-map.png"
+      "exercises/aperturas-contractora-pecho-1.jpg",
+      "exercises/aperturas-contractora-pecho-2.jpg"
     ],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/aperturas-en-contractora-de-pecho",
     "description": "En la máquina, con la espalda en el respaldo, toma las asas verticales con los brazos bien abiertos y júntalas delante del pecho en un arco amplio. La parte media del pecho es la que más trabaja, las fibras bajas y altas la siguen de cerca, y el serrato anterior y el deltoides anterior colaboran cuando las manos se juntan. La máquina fija la trayectoria y deja la carga en el pecho desde el estiramiento hasta el apretón, así que los principiantes pueden apretar fuerte y los más experimentados pueden rematar el pecho después de los ejercicios de press. En la Apertura de Pecho con Mancuernas la tensión se pierde al juntar las manos; aquí no.",
@@ -150,7 +154,9 @@
     ],
     "default_sets": 3,
     "default_reps": 10,
-    "default_rest": 60
+    "default_rest": 60,
+    "frame1": "exercises/aperturas-contractora-pecho-1.jpg",
+    "frame2": "exercises/aperturas-contractora-pecho-2.jpg"
   },
   {
     "id": "cruce-de-poleas-alto",
@@ -170,13 +176,13 @@
     "equipments": [
       "Polea"
     ],
-    "image": "muscles/push.jpg",
-    "hdImage": "muscles/push.jpg",
+    "image": "exercises/cruce-poleas-alto-1.jpg",
+    "hdImage": "exercises/cruce-poleas-alto-1.jpg",
     "videoUrl": null,
     "mediaUrl": null,
     "stills": [
-      "muscles/push.jpg",
-      "muscles/full-body-map.png"
+      "exercises/cruce-poleas-alto-1.jpg",
+      "exercises/cruce-poleas-alto-2.jpg"
     ],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/cruce-de-poleas-alto",
     "description": "Colócate entre dos poleas altas y baja los agarres hacia dentro en arco, con los brazos un poco doblados, hasta juntar las manos delante de la cadera. Al bajar hacia la cadera manda la porción inferior del pectoral, con ayuda de la porción media y del serrato anterior. El recorrido de arriba abajo alinea los brazos con las fibras de la parte baja del pecho, y los cables siguen tirando justo donde las aperturas con mancuernas se quedan sin tensión, arriba del todo. Ponlo después de los press en un día de pecho, con peso moderado y más repeticiones.",
@@ -202,7 +208,9 @@
     ],
     "default_sets": 3,
     "default_reps": 10,
-    "default_rest": 60
+    "default_rest": 60,
+    "frame1": "exercises/cruce-poleas-alto-1.jpg",
+    "frame2": "exercises/cruce-poleas-alto-2.jpg"
   },
   {
     "id": "press-inclinado-con-barra",
@@ -222,13 +230,13 @@
     "equipments": [
       "Barra"
     ],
-    "image": "muscles/push.jpg",
-    "hdImage": "muscles/push.jpg",
+    "image": "exercises/press-inclinado-barra-1.jpg",
+    "hdImage": "exercises/press-inclinado-barra-1.jpg",
     "videoUrl": null,
     "mediaUrl": null,
     "stills": [
-      "muscles/push.jpg",
-      "muscles/full-body-map.png"
+      "exercises/press-inclinado-barra-1.jpg",
+      "exercises/press-inclinado-barra-2.jpg"
     ],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/press-inclinado-con-barra",
     "description": "El Press de Banca Inclinado con Barra es un ejercicio compuesto para la parte superior del cuerpo que se enfoca principalmente en la porción superior de los músculos pectorales, con un énfasis secundario en los hombros y tríceps. Se realiza en un banco inclinado ajustado a un ángulo de 15-30 grados, lo que dirige más el enfoque hacia la parte superior del pecho en comparación con el press de banca plano.",
@@ -253,7 +261,9 @@
     ],
     "default_sets": 3,
     "default_reps": 10,
-    "default_rest": 60
+    "default_rest": 60,
+    "frame1": "exercises/press-inclinado-barra-1.jpg",
+    "frame2": "exercises/press-inclinado-barra-2.jpg"
   },
   {
     "id": "press-plano-con-mancuernas",
@@ -273,13 +283,13 @@
     "equipments": [
       "Mancuernas"
     ],
-    "image": "muscles/push.jpg",
-    "hdImage": "muscles/push.jpg",
+    "image": "exercises/press-mancuernas-1.jpg",
+    "hdImage": "exercises/press-mancuernas-1.jpg",
     "videoUrl": null,
     "mediaUrl": null,
     "stills": [
-      "muscles/push.jpg",
-      "muscles/full-body-map.png"
+      "exercises/press-mancuernas-1.jpg",
+      "exercises/press-mancuernas-2.jpg"
     ],
     "detailUrl": "https://smartworkout.app/es/biblioteca-ejercicios/pecho/press-plano-con-mancuernas",
     "description": "Acuéstate en un banco plano, baja dos mancuernas a los lados del pecho y empújalas hasta estirar los brazos. La parte media e inferior del pectoral hace casi todo el trabajo, el tríceps termina el empuje y el deltoides anterior ayuda. Cada brazo mueve su propia mancuerna, así que el lado débil no se apoya en el fuerte, y bajas un poco más que con barra, con más estiramiento abajo. Si entrenas sin nadie que te asista ni rack, elígelo antes que el press de banca con barra: si fallas, dejas las mancuernas a los lados.",
@@ -306,7 +316,9 @@
     ],
     "default_sets": 3,
     "default_reps": 10,
-    "default_rest": 60
+    "default_rest": 60,
+    "frame1": "exercises/press-mancuernas-1.jpg",
+    "frame2": "exercises/press-mancuernas-2.jpg"
   },
   {
     "id": "press-de-pecho-convergente",

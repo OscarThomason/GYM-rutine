@@ -70,6 +70,8 @@ const ExerciseCard: React.FC<ExerciseCardProps> = React.memo(
             muscleGroup={exercise.muscleGroup}
             muscles={exercise.muscles}
             equipment={exercise.equipment}
+            frame1={exercise.frame1}
+            frame2={exercise.frame2}
           />
         </div>
         <div className="catalog-card-gradient" />

@@ -40,6 +40,8 @@ export interface CatalogExercise {
   equipments?: string[];
   image: string | null;
   hdImage?: string | null;
+  frame1?: string | null;
+  frame2?: string | null;
   videoUrl?: string | null;
   mediaUrl?: string | null;
   stills?: string[];

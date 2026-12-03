@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useId } from 'react';
+import React, { useState, useMemo, useId, useEffect } from 'react';
 import { findCatalogExercise } from '../../core/storage/storage';
 import { resolveAssetUrl } from '../../core/utils/assets';
 import { getAnatomicalExerciseVisual } from '../../core/utils/exercisePresentation';
@@ -25,6 +25,8 @@ export interface ExerciseAnimationPlayerProps {
   muscleGroup?: string;
   muscles?: string[];
   equipment?: string;
+  frame1?: string | null;
+  frame2?: string | null;
   phaseMode?: AnimationPhaseMode;
   onPhaseModeChange?: (mode: AnimationPhaseMode) => void;
   showControls?: boolean;
@@ -47,13 +49,58 @@ const DUAL_FRAME_SLUGS: Array<{
   match: (idNorm: string, nameNorm: string, muscleNorm: string, equipNorm: string) => boolean;
 }> = [
   {
+    slug: 'press-inclinado-mancuernas',
+    match: (idNorm, nameNorm, muscleNorm, equipNorm) =>
+      idNorm === 'press-inclinado-con-mancuernas' ||
+      idNorm === 'press-inclinado-mancuernas' ||
+      (muscleNorm.includes('pecho') &&
+        equipNorm.includes('mancuerna') &&
+        /inclinado/.test(nameNorm) &&
+        /press/.test(nameNorm)),
+  },
+  {
+    slug: 'press-inclinado-barra',
+    match: (idNorm, nameNorm, muscleNorm, equipNorm) =>
+      idNorm === 'press-inclinado-con-barra' ||
+      idNorm === 'press-inclinado-barra' ||
+      (muscleNorm.includes('pecho') &&
+        equipNorm.includes('barra') &&
+        /inclinado/.test(nameNorm) &&
+        /press/.test(nameNorm)),
+  },
+  {
+    slug: 'press-banca-barra',
+    match: (idNorm, nameNorm, muscleNorm, equipNorm) =>
+      idNorm === 'press-de-banca' ||
+      idNorm === 'press-banca-barra' ||
+      (muscleNorm.includes('pecho') &&
+        equipNorm.includes('barra') &&
+        /press/.test(nameNorm) &&
+        !/inclinado|declinado/.test(nameNorm)),
+  },
+  {
+    slug: 'aperturas-contractora-pecho',
+    match: (idNorm, nameNorm, muscleNorm) =>
+      idNorm === 'aperturas-en-contractora-de-pecho' ||
+      idNorm === 'aperturas-contractora-pecho' ||
+      (muscleNorm.includes('pecho') && /contractor|pec deck|peck deck/.test(nameNorm)),
+  },
+  {
+    slug: 'cruce-poleas-alto',
+    match: (idNorm, nameNorm, muscleNorm) =>
+      idNorm === 'cruce-de-poleas-alto' ||
+      idNorm === 'cruce-poleas-alto' ||
+      (muscleNorm.includes('pecho') && /cruce/.test(nameNorm) && /alto/.test(nameNorm)),
+  },
+  {
     slug: 'press-mancuernas',
     match: (idNorm, nameNorm, muscleNorm, equipNorm) =>
       idNorm === 'press-mancuernas' ||
+      idNorm === 'press-plano-con-mancuernas' ||
       (muscleNorm.includes('pecho') &&
         equipNorm.includes('mancuerna') &&
         /press/.test(nameNorm) &&
-        !/apertura|cruce|pullover/.test(nameNorm)),
+        !/inclinado|apertura|cruce|pullover/.test(nameNorm)),
   },
 ];
 
@@ -556,6 +603,8 @@ export const ExerciseAnimationPlayer: React.FC<ExerciseAnimationPlayerProps> = R
     muscleGroup = '',
     muscles,
     equipment,
+    frame1,
+    frame2,
     phaseMode: controlledPhase,
     onPhaseModeChange,
     showControls = false,
@@ -575,13 +624,13 @@ export const ExerciseAnimationPlayer: React.FC<ExerciseAnimationPlayerProps> = R
     };
 
     const resolvedCatalog = useMemo(() => {
-      if (muscleGroup && equipment && muscles && muscles.length > 0) return null;
+      if (frame1 && frame2 && muscleGroup && equipment && muscles && muscles.length > 0) return null;
       return (
         (exerciseId ? findCatalogExercise(exerciseId, muscleGroup) : undefined) ||
         findCatalogExercise(name, muscleGroup) ||
         null
       );
-    }, [exerciseId, name, muscleGroup, equipment, muscles]);
+    }, [exerciseId, name, muscleGroup, equipment, muscles, frame1, frame2]);
 
     const finalMuscleGroup = muscleGroup || resolvedCatalog?.muscleGroup || 'Pecho';
     const finalEquipment = equipment || resolvedCatalog?.equipment || 'Fuerza';
@@ -601,10 +650,19 @@ export const ExerciseAnimationPlayer: React.FC<ExerciseAnimationPlayerProps> = R
       [finalId, finalName, finalMuscleGroup, muscles, resolvedCatalog, finalEquipment]
     );
 
-    const dualPair = useMemo(
-      () => resolveDualFramePair(finalId, finalName, finalMuscleGroup, finalEquipment),
-      [finalId, finalName, finalMuscleGroup, finalEquipment]
-    );
+    const dualPair = useMemo<[string, string] | null>(() => {
+      const explicitF1 = frame1 || resolvedCatalog?.frame1;
+      const explicitF2 = frame2 || resolvedCatalog?.frame2;
+      if (explicitF1 && explicitF2) {
+        return [resolveAssetUrl(explicitF1), resolveAssetUrl(explicitF2)];
+      }
+      return resolveDualFramePair(finalId, finalName, finalMuscleGroup, finalEquipment);
+    }, [frame1, frame2, resolvedCatalog, finalId, finalName, finalMuscleGroup, finalEquipment]);
+
+    const dualPairKey = dualPair ? `${dualPair[0]}|${dualPair[1]}` : '';
+    useEffect(() => {
+      setDualFrameFailed(false);
+    }, [dualPairKey]);
 
     const motionPattern = useMemo(
       () => resolveMotionPattern(finalName, finalMuscleGroup, finalEquipment),
