@@ -31,13 +31,21 @@ function formatClock(sec: number): string {
 }
 
 export const App: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user, authLoading, logout } = useAuth();
   const { session, dismissCompletedSummary } = useSession();
 
   const [view, setView] = useState<AppView>('routines');
   const [selectedRoutineId, setSelectedRoutineId] = useState<string | null>(null);
   const [editingRoutine, setEditingRoutine] = useState<Routine | null>(null);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => audioEngine.isEnabled());
+
+  if (authLoading) {
+    return (
+      <div className="auth-stage">
+        <GymRoutineLogo className="w-12 h-12 text-white gym-logo-auth" />
+      </div>
+    );
+  }
 
   if (!user) {
     return <AuthView />;

@@ -23,6 +23,7 @@ import {
   storageLayer,
 } from '../core/storage/storage';
 import { audioEngine } from '../core/audio/audioEngine';
+import { firestoreService } from '../core/firebase/firestoreService';
 import { useAuth } from './AuthContext';
 
 const INITIAL_SESSION: SessionState = {
@@ -192,7 +193,15 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setWorkoutLogs([]);
       return;
     }
-    setWorkoutLogs(storageLayer.getWorkoutLogs(user.id));
+    const localLogs = storageLayer.getWorkoutLogs(user.id);
+    setWorkoutLogs(localLogs);
+
+    if (!user.isFirebase) return;
+    const unsub = firestoreService.subscribeUserWorkoutLogs(user.id, localLogs, (mergedLogs) => {
+      storageLayer.saveWorkoutLogs(user.id, mergedLogs);
+      setWorkoutLogs(mergedLogs);
+    });
+    return () => unsub();
   }, [user]);
 
   // Cronómetro preciso basado en Date.now() + soporte de pausa/reanudación + temporizador de descanso
@@ -673,6 +682,9 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const updatedLogs = [log, ...workoutLogs];
       storageLayer.saveWorkoutLogs(user.id, updatedLogs);
       setWorkoutLogs(updatedLogs);
+      if (user.isFirebase) {
+        void firestoreService.saveWorkoutLog(user.id, log);
+      }
     }
 
     audioEngine.play('sessionComplete');

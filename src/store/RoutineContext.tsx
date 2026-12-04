@@ -13,6 +13,7 @@ import {
   createUid,
   storageLayer,
 } from '../core/storage/storage';
+import { firestoreService } from '../core/firebase/firestoreService';
 import { useAuth } from './AuthContext';
 
 interface RoutineContextValue {
@@ -46,14 +47,24 @@ export const RoutineProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setRoutines([]);
       return;
     }
-    setRoutines(storageLayer.getRoutines(user.id));
+    const localRoutines = storageLayer.getRoutines(user.id);
+    setRoutines(localRoutines);
+
+    if (!user.isFirebase) return;
+    const unsub = firestoreService.subscribeUserRoutines(user.id, localRoutines, (remoteRoutines) => {
+      storageLayer.saveRoutines(user.id, remoteRoutines);
+      setRoutines(remoteRoutines);
+    });
+    return () => unsub();
   }, [user]);
 
   const persist = useCallback(
     (next: Routine[]) => {
-      setRoutines(next);
       if (user) {
         storageLayer.saveRoutines(user.id, next);
+        if (user.isFirebase) {
+          void firestoreService.saveUserRoutines(user.id, next);
+        }
       }
     },
     [user]
@@ -77,22 +88,22 @@ export const RoutineProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const next = exists
           ? prev.map((r) => (r.id === routine.id ? stamped : r))
           : [stamped, ...prev];
-        if (user) storageLayer.saveRoutines(user.id, next);
+        persist(next);
         return next;
       });
     },
-    [user]
+    [persist]
   );
 
   const deleteRoutine = useCallback(
     (routineId: string) => {
       setRoutines((prev) => {
         const next = prev.filter((r) => r.id !== routineId);
-        if (user) storageLayer.saveRoutines(user.id, next);
+        persist(next);
         return next;
       });
     },
-    [user]
+    [persist]
   );
 
   const reorderRoutines = useCallback(
@@ -103,11 +114,11 @@ export const RoutineProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const next = [...prev];
         const [moved] = next.splice(fromIndex, 1);
         next.splice(toIndex, 0, moved);
-        if (user) storageLayer.saveRoutines(user.id, next);
+        persist(next);
         return next;
       });
     },
-    [user]
+    [persist]
   );
 
   const reorderRoutineBlocks = useCallback(
@@ -122,11 +133,11 @@ export const RoutineProvider: React.FC<{ children: React.ReactNode }> = ({ child
           updatedBlocks.splice(toIndex, 0, moved);
           return { ...r, blocks: updatedBlocks, updatedAt: new Date().toISOString() };
         });
-        if (user) storageLayer.saveRoutines(user.id, next);
+        persist(next);
         return next;
       });
     },
-    [user]
+    [persist]
   );
 
   const addCatalogExerciseToRoutine = useCallback(
@@ -143,11 +154,11 @@ export const RoutineProvider: React.FC<{ children: React.ReactNode }> = ({ child
             ? syncRoutineFocus({ ...r, blocks: [...r.blocks, newBlock] })
             : r
         );
-        if (user) storageLayer.saveRoutines(user.id, next);
+        persist(next);
         return next;
       });
     },
-    [user]
+    [persist]
   );
 
   const replaceExerciseInRoutine = useCallback(
@@ -170,11 +181,11 @@ export const RoutineProvider: React.FC<{ children: React.ReactNode }> = ({ child
           });
           return syncRoutineFocus({ ...r, blocks: nextBlocks });
         });
-        if (user) storageLayer.saveRoutines(user.id, next);
+        persist(next);
         return next;
       });
     },
-    [user]
+    [persist]
   );
 
   const searchCatalog = useCallback(
@@ -220,11 +231,11 @@ export const RoutineProvider: React.FC<{ children: React.ReactNode }> = ({ child
             updatedAt: new Date().toISOString(),
           };
         });
-        if (user) storageLayer.saveRoutines(user.id, next);
+        persist(next);
         return next;
       });
     },
-    [user]
+    [persist]
   );
 
   const setRoutineVisibility = useCallback(
@@ -240,11 +251,11 @@ export const RoutineProvider: React.FC<{ children: React.ReactNode }> = ({ child
               }
             : r
         );
-        if (user) storageLayer.saveRoutines(user.id, next);
+        persist(next);
         return next;
       });
     },
-    [user]
+    [persist]
   );
 
   const getRoutineById = useCallback(

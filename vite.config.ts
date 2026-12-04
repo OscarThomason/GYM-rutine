@@ -15,6 +15,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'exercises-catalog': ['./src/data/exercises.json'],
+          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
         },
       },
     },

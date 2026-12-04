@@ -1,21 +1,33 @@
-import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import {
+  createUserWithEmailAndPassword,
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  updateProfile as updateFirebaseAuthProfile,
+  type User as FirebaseUser,
+} from 'firebase/auth';
 import type { AuthUser, UserProfile } from '../core/types';
 import { createUid, storageLayer } from '../core/storage/storage';
+import { auth, googleProvider } from '../core/firebase/config';
+import { firestoreService } from '../core/firebase/firestoreService';
 
-export interface GoogleAccountInput {
-  email: string;
-  displayName?: string;
-  avatarUrl?: string | null;
+export interface AuthResult {
+  ok: boolean;
+  error?: string;
 }
 
 interface AuthContextValue {
   user: AuthUser | null;
   profile: UserProfile | null;
-  savedGoogleAccounts: AuthUser[];
-  login: (username: string, password: string) => { ok: boolean; error?: string };
-  register: (username: string, password: string, displayName?: string) => { ok: boolean; error?: string };
-  loginWithGoogle: (payload: GoogleAccountInput) => { ok: boolean; error?: string };
-  logout: () => void;
+  authLoading: boolean;
+  login: (username: string, password: string) => Promise<AuthResult>;
+  register: (username: string, password: string, displayName?: string) => Promise<AuthResult>;
+  loginWithGoogle: () => Promise<AuthResult>;
+  logout: () => Promise<void>;
   updateProfile: (next: UserProfile) => void;
 }
 
@@ -39,40 +51,114 @@ function formatNameFromEmail(email: string): string {
     .join(' ');
 }
 
+function mapFirebaseUser(fbUser: FirebaseUser): AuthUser {
+  const email = fbUser.email || '';
+  const username = email
+    ? email.split('@')[0].replace(/[^a-z0-9._-]/gi, '').toLowerCase()
+    : fbUser.uid.slice(0, 12);
+  const isGoogle = fbUser.providerData.some((p) => p.providerId === 'google.com');
+
+  return {
+    id: fbUser.uid,
+    username,
+    displayName: fbUser.displayName || (email ? formatNameFromEmail(email) : 'Atleta'),
+    email,
+    avatarUrl: fbUser.photoURL || null,
+    authProvider: isGoogle ? 'google' : 'local',
+    isFirebase: true,
+    createdAt: fbUser.metadata.creationTime || new Date().toISOString(),
+  };
+}
+
+function translateFirebaseAuthError(code?: string): string {
+  switch (code) {
+    case 'auth/popup-closed-by-user':
+      return 'Se cerró la ventana de Google antes de completar el acceso.';
+    case 'auth/cancelled-popup-request':
+      return 'Solicitud de inicio de sesión cancelada. Inténtalo nuevamente.';
+    case 'auth/unauthorized-domain':
+      return 'Dominio no autorizado en Firebase Auth. Agrégalo en Authentication → Settings → Authorized domains.';
+    case 'auth/invalid-email':
+      return 'El formato del correo electrónico no es válido.';
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Correo o contraseña incorrectos.';
+    case 'auth/email-already-in-use':
+      return 'Este correo ya está registrado. Inicia sesión directamente.';
+    case 'auth/weak-password':
+      return 'La contraseña debe tener al menos 6 caracteres.';
+    case 'auth/network-request-failed':
+      return 'Sin conexión a internet. Verifica tu red e inténtalo de nuevo.';
+    default:
+      return 'No se pudo completar la autenticación con Firebase.';
+  }
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(() => storageLayer.getCurrentUser());
   const [profile, setProfile] = useState<UserProfile | null>(() => {
     const u = storageLayer.getCurrentUser();
     return u ? storageLayer.getProfile(u) : null;
   });
-  const [usersVersion, setUsersVersion] = useState(0);
+  const [authLoading, setAuthLoading] = useState<boolean>(true);
 
-  const savedGoogleAccounts = useMemo<AuthUser[]>(() => {
-    void usersVersion;
-    return storageLayer
-      .getUsers()
-      .filter((u) => u.authProvider === 'google' || (u.email && u.email.includes('@')))
-      .map(({ passwordHash: _ignored, ...rest }) => rest);
-  }, [usersVersion]);
+  // 1. Escuchar el estado real de Firebase Auth (Google y Correo/Contraseña) + redirect móvil
+  useEffect(() => {
+    void getRedirectResult(auth).catch(() => {
+      // Silencioso si no hubo redirect pendiente
+    });
 
-  const login = useCallback((usernameRaw: string, password: string) => {
+    const unsub = onAuthStateChanged(auth, (fbUser) => {
+      if (fbUser) {
+        const mapped = mapFirebaseUser(fbUser);
+        const localProfile = storageLayer.getProfile(mapped);
+        const mergedProfile: UserProfile = {
+          ...localProfile,
+          displayName: localProfile.displayName || mapped.displayName,
+          email: mapped.email || localProfile.email || '',
+          avatarUrl: localProfile.avatarUrl || mapped.avatarUrl || null,
+          authProvider: mapped.authProvider,
+        };
+        storageLayer.setCurrentUser(mapped);
+        storageLayer.saveProfile(mapped.id, mergedProfile);
+        setUser(mapped);
+        setProfile(mergedProfile);
+      } else {
+        // Si la sesión anterior era de Firebase y ahora expiró o se cerró, limpiarla;
+        // si era una cuenta estrictamente local offline, conservarla.
+        const stored = storageLayer.getCurrentUser();
+        if (stored?.isFirebase) {
+          storageLayer.setCurrentUser(null);
+          setUser(null);
+          setProfile(null);
+        }
+      }
+      setAuthLoading(false);
+    });
+
+    return () => unsub();
+  }, []);
+
+  // 2. Suscripción en tiempo real al perfil biométrico y meta semanal en Cloud Firestore
+  useEffect(() => {
+    if (!user?.isFirebase) return;
+    const localBase = storageLayer.getProfile(user);
+    const unsub = firestoreService.subscribeUserProfile(user.id, localBase, (remoteProfile) => {
+      storageLayer.saveProfile(user.id, remoteProfile);
+      setProfile(remoteProfile);
+    });
+    return () => unsub();
+  }, [user]);
+
+  const loginLocalFallback = useCallback((usernameRaw: string, password: string): AuthResult => {
     const normalized = usernameRaw.trim().toLowerCase();
-    if (!normalized || !password) {
-      return { ok: false, error: 'Ingresa correo/usuario y contraseña.' };
-    }
-
     const users = storageLayer.getUsers();
     const existing = users.find(
       (u) => u.username === normalized || (u.email && u.email.toLowerCase() === normalized)
     );
 
     if (existing) {
-      if (existing.authProvider === 'google' && !existing.passwordHash) {
-        return {
-          ok: false,
-          error: 'Esta cuenta está vinculada con Google / Gmail. Accede usando el botón de Google.',
-        };
-      }
       if (existing.passwordHash !== simpleHash(password)) {
         return { ok: false, error: 'Contraseña incorrecta.' };
       }
@@ -82,7 +168,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         displayName: existing.displayName,
         email: existing.email,
         avatarUrl: existing.avatarUrl ?? null,
-        authProvider: existing.authProvider || 'local',
+        authProvider: 'local',
+        isFirebase: false,
         createdAt: existing.createdAt,
       };
       storageLayer.setCurrentUser(authUser);
@@ -99,123 +186,130 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       email: isEmail ? normalized : '',
       avatarUrl: null,
       authProvider: 'local',
+      isFirebase: false,
       createdAt: new Date().toISOString(),
     };
     storageLayer.saveUsers([...users, { ...newUser, passwordHash: simpleHash(password) }]);
-    setUsersVersion((v) => v + 1);
     storageLayer.setCurrentUser(newUser);
     setUser(newUser);
     setProfile(storageLayer.getProfile(newUser));
     return { ok: true };
   }, []);
 
-  const register = useCallback((usernameRaw: string, password: string, displayName?: string) => {
-    const normalized = usernameRaw.trim().toLowerCase();
-    if (normalized.length < 2) {
-      return { ok: false, error: 'El usuario o correo debe tener al menos 2 caracteres.' };
-    }
-    if (password.length < 3) {
-      return { ok: false, error: 'La contraseña debe tener al menos 3 caracteres.' };
-    }
-    const users = storageLayer.getUsers();
-    if (
-      users.some(
-        (u) => u.username === normalized || (u.email && u.email.toLowerCase() === normalized)
-      )
-    ) {
-      return { ok: false, error: 'Esa cuenta ya existe. Inicia sesión directamente.' };
-    }
+  const login = useCallback(
+    async (usernameRaw: string, password: string): Promise<AuthResult> => {
+      const normalized = usernameRaw.trim().toLowerCase();
+      if (!normalized || !password) {
+        return { ok: false, error: 'Ingresa correo/usuario y contraseña.' };
+      }
 
-    const isEmail = normalized.includes('@');
-    const newUser: AuthUser = {
-      id: createUid('usr'),
-      username: isEmail ? normalized.split('@')[0] : normalized,
-      displayName: (displayName || (isEmail ? formatNameFromEmail(normalized) : usernameRaw)).trim(),
-      email: isEmail ? normalized : '',
-      avatarUrl: null,
-      authProvider: 'local',
-      createdAt: new Date().toISOString(),
-    };
-    storageLayer.saveUsers([...users, { ...newUser, passwordHash: simpleHash(password) }]);
-    setUsersVersion((v) => v + 1);
-    storageLayer.setCurrentUser(newUser);
-    setUser(newUser);
-    setProfile(storageLayer.getProfile(newUser));
-    return { ok: true };
-  }, []);
+      if (normalized.includes('@')) {
+        try {
+          await signInWithEmailAndPassword(auth, normalized, password);
+          return { ok: true };
+        } catch (err: unknown) {
+          const code = (err as { code?: string })?.code;
+          if (code === 'auth/network-request-failed') {
+            return loginLocalFallback(usernameRaw, password);
+          }
+          return { ok: false, error: translateFirebaseAuthError(code) };
+        }
+      }
 
-  const loginWithGoogle = useCallback((payload: GoogleAccountInput) => {
-    const rawEmail = payload.email.trim().toLowerCase();
-    if (!rawEmail) {
-      return { ok: false, error: 'Ingresa tu correo de Google / Gmail.' };
-    }
-    const email = rawEmail.includes('@') ? rawEmail : `${rawEmail}@gmail.com`;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return { ok: false, error: 'El correo Gmail ingresado no tiene un formato válido.' };
-    }
+      return loginLocalFallback(usernameRaw, password);
+    },
+    [loginLocalFallback]
+  );
 
-    const resolvedName = (payload.displayName || '').trim() || formatNameFromEmail(email);
-    const resolvedAvatar = payload.avatarUrl ?? null;
-    const baseUsername = email.split('@')[0].replace(/[^a-z0-9._-]/g, '') || 'atleta';
+  const register = useCallback(
+    async (usernameRaw: string, password: string, displayName?: string): Promise<AuthResult> => {
+      const normalized = usernameRaw.trim().toLowerCase();
+      if (normalized.length < 2) {
+        return { ok: false, error: 'El correo o usuario debe tener al menos 2 caracteres.' };
+      }
+      if (password.length < 6 && normalized.includes('@')) {
+        return { ok: false, error: 'La contraseña debe tener al menos 6 caracteres.' };
+      }
+      if (password.length < 3) {
+        return { ok: false, error: 'La contraseña debe tener al menos 3 caracteres.' };
+      }
 
-    const users = storageLayer.getUsers();
-    const existingIdx = users.findIndex(
-      (u) => (u.email && u.email.toLowerCase() === email) || u.username === baseUsername
-    );
+      if (normalized.includes('@')) {
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, normalized, password);
+          const cleanName = (displayName || formatNameFromEmail(normalized)).trim();
+          if (cleanName) {
+            await updateFirebaseAuthProfile(cred.user, { displayName: cleanName });
+          }
+          const mapped = mapFirebaseUser(cred.user);
+          mapped.displayName = cleanName || mapped.displayName;
+          const initialProfile = storageLayer.getProfile(mapped);
+          initialProfile.displayName = mapped.displayName;
+          storageLayer.saveProfile(mapped.id, initialProfile);
+          void firestoreService.saveUserProfile(mapped.id, initialProfile);
+          storageLayer.setCurrentUser(mapped);
+          setUser(mapped);
+          setProfile(initialProfile);
+          return { ok: true };
+        } catch (err: unknown) {
+          const code = (err as { code?: string })?.code;
+          if (code === 'auth/network-request-failed') {
+            return loginLocalFallback(usernameRaw, password);
+          }
+          return { ok: false, error: translateFirebaseAuthError(code) };
+        }
+      }
 
-    if (existingIdx >= 0) {
-      const existing = users[existingIdx];
-      const updatedUser: AuthUser = {
-        id: existing.id,
-        username: existing.username,
-        displayName: existing.displayName || resolvedName,
-        email,
-        avatarUrl: resolvedAvatar || existing.avatarUrl || null,
-        authProvider: 'google',
-        createdAt: existing.createdAt,
+      const users = storageLayer.getUsers();
+      if (users.some((u) => u.username === normalized)) {
+        return { ok: false, error: 'Ese usuario ya existe. Inicia sesión directamente.' };
+      }
+      const newUser: AuthUser = {
+        id: createUid('usr'),
+        username: normalized,
+        displayName: (displayName || usernameRaw).trim(),
+        email: '',
+        avatarUrl: null,
+        authProvider: 'local',
+        isFirebase: false,
+        createdAt: new Date().toISOString(),
       };
-      const updatedList = [...users];
-      updatedList[existingIdx] = { ...existing, ...updatedUser };
-      storageLayer.saveUsers(updatedList);
-      setUsersVersion((v) => v + 1);
-
-      const loadedProfile = storageLayer.getProfile(updatedUser);
-      const syncedProfile: UserProfile = {
-        ...loadedProfile,
-        email: loadedProfile.email || email,
-        displayName: loadedProfile.displayName || updatedUser.displayName,
-        avatarUrl: resolvedAvatar || loadedProfile.avatarUrl || updatedUser.avatarUrl || null,
-        authProvider: 'google',
-      };
-      storageLayer.saveProfile(updatedUser.id, syncedProfile);
-      storageLayer.setCurrentUser(updatedUser);
-      setUser(updatedUser);
-      setProfile(syncedProfile);
+      storageLayer.saveUsers([...users, { ...newUser, passwordHash: simpleHash(password) }]);
+      storageLayer.setCurrentUser(newUser);
+      setUser(newUser);
+      setProfile(storageLayer.getProfile(newUser));
       return { ok: true };
+    },
+    [loginLocalFallback]
+  );
+
+  const loginWithGoogle = useCallback(async (): Promise<AuthResult> => {
+    try {
+      await signInWithPopup(auth, googleProvider);
+      return { ok: true };
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      if (code === 'auth/popup-blocked') {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return { ok: true };
+        } catch (redirErr: unknown) {
+          return {
+            ok: false,
+            error: translateFirebaseAuthError((redirErr as { code?: string })?.code),
+          };
+        }
+      }
+      return { ok: false, error: translateFirebaseAuthError(code) };
     }
-
-    const newUser: AuthUser = {
-      id: createUid('usr'),
-      username: baseUsername,
-      displayName: resolvedName,
-      email,
-      avatarUrl: resolvedAvatar,
-      authProvider: 'google',
-      createdAt: new Date().toISOString(),
-    };
-
-    storageLayer.saveUsers([...users, { ...newUser, passwordHash: '' }]);
-    setUsersVersion((v) => v + 1);
-
-    const nextProfile = storageLayer.getProfile(newUser);
-    storageLayer.saveProfile(newUser.id, nextProfile);
-    storageLayer.setCurrentUser(newUser);
-    setUser(newUser);
-    setProfile(nextProfile);
-    return { ok: true };
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    try {
+      await signOut(auth);
+    } catch {
+      // Continuar limpiando sesión local aunque no haya red
+    }
     storageLayer.setCurrentUser(null);
     setUser(null);
     setProfile(null);
@@ -227,7 +321,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       storageLayer.saveProfile(user.id, next);
       setProfile(next);
 
-      // Sincronizar identidad básica del usuario autenticado (nombre, correo, foto)
       const nextAuthUser: AuthUser = {
         ...user,
         displayName: next.displayName || user.displayName,
@@ -237,13 +330,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       storageLayer.setCurrentUser(nextAuthUser);
       setUser(nextAuthUser);
 
-      const users = storageLayer.getUsers();
-      const idx = users.findIndex((u) => u.id === user.id);
-      if (idx >= 0) {
-        const updatedList = [...users];
-        updatedList[idx] = { ...updatedList[idx], ...nextAuthUser };
-        storageLayer.saveUsers(updatedList);
-        setUsersVersion((v) => v + 1);
+      if (user.isFirebase) {
+        void firestoreService.saveUserProfile(user.id, next);
+      } else {
+        const users = storageLayer.getUsers();
+        const idx = users.findIndex((u) => u.id === user.id);
+        if (idx >= 0) {
+          const updatedList = [...users];
+          updatedList[idx] = { ...updatedList[idx], ...nextAuthUser };
+          storageLayer.saveUsers(updatedList);
+        }
       }
     },
     [user]
@@ -253,14 +349,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     () => ({
       user,
       profile,
-      savedGoogleAccounts,
+      authLoading,
       login,
       register,
       loginWithGoogle,
       logout,
       updateProfile,
     }),
-    [user, profile, savedGoogleAccounts, login, register, loginWithGoogle, logout, updateProfile]
+    [user, profile, authLoading, login, register, loginWithGoogle, logout, updateProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

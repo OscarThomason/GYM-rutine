@@ -201,6 +201,7 @@ export interface AuthUser {
   email?: string;
   avatarUrl?: string | null;
   authProvider?: 'local' | 'google';
+  isFirebase?: boolean;
   createdAt: string;
 }
 
